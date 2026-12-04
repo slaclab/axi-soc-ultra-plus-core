@@ -17,6 +17,8 @@
 	/* see Common Pitfalls Pitfall 4) rather than summing both stages' timeouts. */ \
 	/* Bitstream fetch+program, run by netboot only in the tftp-only (diskless) */ \
 	/* build. 'setexpr gsub' rewrites ${ethaddr}'s colons to dashes into ${macfn} */ \
+	/* (${netboot_mac} instead when it is set: netdhcp_alt sets it to the MAC of the */ \
+	/* alternate interface, so the name matches the MAC that DHCP and PXE used) */ \
 	/* (U-Boot's tftpboot parses the first ':' in a filename as a hostIP separator, */ \
 	/* so a colon-form name is unusable). Probe order is most- to least-specific, */ \
 	/* preferring the Vivado .bit at each level: */ \
@@ -35,7 +37,7 @@
 	/* address. It is && so a total fetch or program failure aborts netboot before */ \
 	/* the kernel boots (never a net kernel over an unprogrammed PL). ${filesize} is */ \
 	/* set by whichever tftpboot succeeded. */ \
-	"loadpl_net=setexpr macfn gsub : - ${ethaddr} && if tftpboot 0x10000000 system.bit.${macfn}; then true; elif tftpboot 0x10000000 system.bin.${macfn}; then true; elif tftpboot 0x10000000 system.bit; then true; else tftpboot 0x10000000 system.bin; fi && fpga load 0 0x10000000 ${filesize}\0" \
+	"loadpl_net=if test -n \"${netboot_mac}\"; then setexpr macfn gsub : - ${netboot_mac}; else setexpr macfn gsub : - ${ethaddr}; fi && if tftpboot 0x10000000 system.bit.${macfn}; then true; elif tftpboot 0x10000000 system.bin.${macfn}; then true; elif tftpboot 0x10000000 system.bit; then true; else tftpboot 0x10000000 system.bin; fi && fpga load 0 0x10000000 ${filesize}\0" \
 	/* fallback and sd-only builds: no U-Boot bitstream load -- the SD's */ \
 	/* startup-app-init fpgautil owns the PL exactly as before (avoids a */ \
 	/* double-program). */ \
@@ -57,7 +59,22 @@
 	/* circuits the && chain with no restore (correct -- nothing was bound/clobbered), */ \
 	/* still bailing at the hardcoded lwIP timeout. To hand TFTP addressing back to DHCP, */ \
 	/* clear serverip ('setenv serverip'). */ \
-	"netboot=if test -n \"${ipaddr}\"; then true; else if test -n \"${serverip}\"; then setenv _sip ${serverip}; dhcp && setenv serverip ${_sip} && setenv tftpserverip && setenv _sip; else dhcp; fi; fi && run @LOADPL_SEL@ && if pxe get; then pxe boot; else tftpboot 0x10000000 image.ub && bootm 0x10000000; fi\0" \
+	"netdhcp=if test -n \"${serverip}\"; then setenv _sip ${serverip}; dhcp && setenv serverip ${_sip} && setenv tftpserverip && setenv _sip; else dhcp; fi\0" \
+	/* Alternate netboot interface, for boards whose network is on a different port */ \
+	/* depending on where they are installed. @NETBOOT_ALT_ETH@ is substituted at build */ \
+	/* time by the u-boot bbappend from UBOOT_NETBOOT_ALT_ETH: a U-Boot ethernet alias */ \
+	/* name such as eth1, or empty (the default), which leaves netboot on the default */ \
+	/* interface only. When it is set and DHCP fails on the default interface, */ \
+	/* netdhcp_alt retries on the alternate one and records its MAC in ${netboot_mac} */ \
+	/* for loadpl_net. ethrotate=no pins each attempt to one interface: with rotation */ \
+	/* on, a default interface with no link would silently hand the first attempt to */ \
+	/* the alternate, and ${netboot_mac} would not follow. If both attempts fail, */ \
+	/* ethact and ethrotate are cleared again so later commands see the stock */ \
+	/* interface selection. With a static ${ipaddr} there is no DHCP step to fail, so */ \
+	/* the interface is whatever ${ethact} says; set ${netboot_mac} by hand to match. */ \
+	"netboot_alt_eth=@NETBOOT_ALT_ETH@\0" \
+	"netdhcp_alt=setenv ethrotate no; if run netdhcp; then true; elif setenv ethact ${netboot_alt_eth} && run netdhcp; then setenv netboot_mac ${@NETBOOT_ALT_ETH@addr}; else setenv ethact; setenv ethrotate; false; fi\0" \
+	"netboot=if test -n \"${ipaddr}\"; then true; else if test -n \"${netboot_alt_eth}\"; then run netdhcp_alt; else run netdhcp; fi; fi && run @LOADPL_SEL@ && if pxe get; then pxe boot; else tftpboot 0x10000000 image.ub && bootm 0x10000000; fi\0" \
 	/* Reuse the existing, unmodified SD-boot mechanism verbatim. */ \
 	"sdboot=run distro_bootcmd\0" \
 	/* The WHOLE bootcmd value is substituted at build time by the u-boot bbappend, not */ \

@@ -7,6 +7,11 @@ SRC_URI:remove:kria = " file://platform-top.h file://bsp.cfg"
 
 UBOOT_NETBOOT_MODE ??= "sd-only"
 
+# Alternate netboot interface: a U-Boot ethernet alias name (e.g. "eth1") that
+# netboot retries DHCP on when the default interface gets no lease. Empty (the
+# default) disables the retry. Set it in the machine conf of a board that needs it.
+UBOOT_NETBOOT_ALT_ETH ??= ""
+
 # Kria strips platform-top.h from SRC_URI (Kria configures u-boot from
 # xilinx_zynqmp_kria_defconfig + .cfg fragments), so this body must no-op when the
 # file was not fetched. A do_configure:append:kria would not help — task appends are
@@ -25,6 +30,9 @@ do_configure:append () {
 		# no '|' (the delimiter), and no '\' or '"' (the text lands inside a C
 		# string literal). ';' is safe inside a sed replacement, but the sed
 		# script MUST stay double-quoted or the shell would fork at it.
+		# @NETBOOT_ALT_ETH@ is a bare alias name, or nothing at all, so it obeys the
+		# same plain-text rule. It appears more than once per line, hence the g.
+		sed -i "s|@NETBOOT_ALT_ETH@|${UBOOT_NETBOOT_ALT_ETH}|g" ${S}/include/configs/platform-top.h
 		case "${UBOOT_NETBOOT_MODE}" in
 			tftp-only)
 				sed -i "s|@BOOTCMD_SEL@|run netboot; echo TFTP-only build: not falling back to SD|" \
