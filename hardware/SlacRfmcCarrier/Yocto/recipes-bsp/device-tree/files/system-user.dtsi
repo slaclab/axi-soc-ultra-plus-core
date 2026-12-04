@@ -25,6 +25,8 @@
 		 * U-Boot numbers its ethernet devices from these aliases, which sets
 		 * which EUI-48 lands in ethaddr (GEM3) and eth1addr (GEM2). Pin GEM3
 		 * first so ethaddr and the netboot interface stay on Base Channel 1.
+		 * GEM2 is the netboot alternate, which UBOOT_NETBOOT_ALT_ETH in
+		 * zynqmp-user.conf names by its eth1 alias.
 		 */
 		ethernet0 = &gem3;
 		ethernet1 = &gem2;

@@ -469,6 +469,56 @@ Steps
       setenv netmask 255.255.255.0
       run netboot
 
+.. _tftp-alt-interface:
+
+Alternate Netboot Interface
+---------------------------
+
+Some boards reach the network on a different PS Ethernet port depending
+on where they are installed. The SLAC RFMC carrier is the case in point:
+GEM3 (ATCA Base Channel 1) is the hub link in logical slots 3 and up,
+but in logical slot 2 that channel is the shelf manager port and the hub
+is reached on GEM2 (Base Channel 2). U-Boot cannot read the slot to
+decide, because the slot number is a PL register and a ``tftp-only``
+board has no PL until ``netboot`` has fetched the bitstream.
+
+For such a board, set ``UBOOT_NETBOOT_ALT_ETH`` in its machine conf
+(``hardware/<board>/Yocto/zynqmp-user.conf``) to the U-Boot alias name
+of the second port:
+
+.. code-block:: text
+
+   UBOOT_NETBOOT_ALT_ETH = "eth1"
+
+``netboot`` then runs ``dhcp`` on the default interface (``eth0``) and,
+if no lease is bound, once more on the alternate. Everything after that
+(bitstream, PXE, kernel FIT) uses whichever interface got the lease. The
+variable is empty by default, which leaves ``netboot`` on the default
+interface only.
+
+- A board that netboots on the alternate interface identifies itself
+  with **that port's MAC** (``eth1addr``, not ``ethaddr``): in its DHCP
+  request, in the ``pxelinux.cfg/01-<mac>`` name, and in the
+  ``system.bit.<mac>`` / ``system.bin.<mac>`` names. Stage per-board
+  files under that MAC (``-M`` in Step 1), or under both MACs for a
+  board that moves between slots.
+- The retry only costs time when the default interface gets no lease:
+  the 10 s DHCP timeout if it has link, or the 20 s PHY autonegotiation
+  timeout if it does not. On a network with no DHCP server at all, the
+  alternate interface then adds its own 10 s or 20 s before ``netboot``
+  gives up.
+- Each attempt is pinned to one interface with ``ethrotate=no``, which
+  stays set (along with ``ethact``) once a lease is bound. Both are
+  cleared again if neither interface gets one.
+- A static ``ipaddr`` skips ``dhcp``, so there is nothing to retry. Pick
+  the port by hand, and tell ``loadpl_net`` which MAC to use:
+
+  .. code-block:: text
+
+     setenv ethact eth1
+     setenv netboot_mac ${eth1addr}
+     run netboot
+
 .. _tftp-verification:
 
 Verification
