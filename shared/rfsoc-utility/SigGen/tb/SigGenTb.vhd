@@ -72,15 +72,15 @@ begin
       generic map (
          TPD_G              => TPD_G,
          NUM_CH_G           => 1,
-         RAM_ADDR_WIDTH_G   => 4,
+         RAM_ADDR_WIDTH_G   => 9,
          SAMPLE_PER_CYCLE_G => 16,
          AXIL_BASE_ADDR_G   => (others => '0'))
       port map (
          -- DAC Interface (dspClk domain)
          dspClk          => dspClk,
          dspRst          => dspRst,
-         dspDacIn        => dspDacIn,
-         dspDacOut       => dspDacOut,
+         dspDacIn0       => dspDacIn(0),
+         dspDacOut0      => dspDacOut(0),
          -- AXI-Lite Interface (axilClk domain)
          axilClk         => axilClk,
          axilRst         => axilRst,
@@ -105,7 +105,7 @@ begin
       -- Load BRAM with counter data
       ------------------------------------------
       for i in 0 to 127 loop
-         axiLiteBusSimWrite (axilClk, axilWriteMaster, axilWriteSlave, x"0001_0000"+toSlv(4*i, 32), toSlv((2**16)*(2*i+1)+(2*i), 32), true);
+         axiLiteBusSimWrite (axilClk, axilWriteMaster, axilWriteSlave, x"0004_0000"+toSlv(4*i, 32), toSlv((2**16)*(2*i+1)+(2*i), 32), true);
       end loop;
 
       -- config.burstCnt = 3

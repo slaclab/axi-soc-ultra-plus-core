@@ -17,7 +17,7 @@ schema ``<TargetName>-<PRJ_VERSION>-<YYYYMMDDHHMMSS>-<user>-<git-short-SHA>``. T
 
    - **Vivado:** ``v2025.2`` (64-bit)
    - **OS:** Ubuntu 22.04 LTS (x86_64)
-   - **Firmware version:** ``v3.2.0.0`` (``PRJ_VERSION = 0x03020000``)
+   - **Firmware version:** ``v4.1.0.0`` (``PRJ_VERSION = 0x04010000``)
    - **Target FPGA part:** ``xczu48dr-ffvg1517-2-e``
 
    Approximate end-to-end build time on a typical Linux build host with the firmware

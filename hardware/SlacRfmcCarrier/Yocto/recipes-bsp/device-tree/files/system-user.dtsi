@@ -19,31 +19,90 @@
 		};
 	};
 };
+/ {
+	aliases {
+		/*
+		 * U-Boot numbers its ethernet devices from these aliases, which sets
+		 * which EUI-48 lands in ethaddr (GEM3) and eth1addr (GEM2). Pin GEM3
+		 * first so ethaddr and the netboot interface stay on Base Channel 1.
+		 * GEM2 is the netboot alternate, which UBOOT_NETBOOT_ALT_ETH in
+		 * zynqmp-user.conf names by its eth1 alias.
+		 */
+		ethernet0 = &gem3;
+		ethernet1 = &gem2;
+	};
+};
+/* ATCA Base Channel 2 (J23 row 6): U13 DP83867 on MIO52-63 */
+&gem2 {
+	status = "okay";
+	phy-handle = <&phy1>;
+	phy-mode = "rgmii-id";
+	nvmem-cells = <&gem2_mac_address>;
+	nvmem-cell-names = "mac-address";
+};
+/* ATCA Base Channel 1 (J23 row 5): U61 DP83867 on MIO64-75 */
 &gem3 {
 	status = "okay";
 	phy-handle = <&phy0>;
 	phy-mode = "rgmii-id";
-	nvmem-cells = <&mac_address>;
+	nvmem-cells = <&gem3_mac_address>;
 	nvmem-cell-names = "mac-address";
 	/* pinctrl-names = "default";
 	pinctrl-0 = <&pinctrl_gem3_default>; */
-	phy0: phy@f {
-		reg = <0xf>;
-		ti,rx-internal-delay = <0x8>;
-		ti,tx-internal-delay = <0xa>;
-		ti,fifo-depth = <0x1>;
-		ti,dp83867-rxctrl-strap-quirk;
+	/*
+	 * U61 and U13 share the GEM3 MDIO bus (MIO76/77). The PHYs must sit in an
+	 * "mdio" subnode: the macb driver takes the grandparent of the node behind
+	 * gem2's phy-handle as the MDIO owner and defers the gem2 probe until that
+	 * device has registered the bus.
+	 *
+	 * Both PHYs also share one reset, ENET_RST_L (MIO26 gated with PS_POR_B by
+	 * U60), so a reset-gpios on either PHY node would reset both.
+	 */
+	mdio {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		/* U61: PHYADD straps RX_D2 = mode 4, RX_D0 = mode 4 */
+		phy0: phy@f {
+			reg = <0xf>;
+			ti,rx-internal-delay = <0x8>;
+			ti,tx-internal-delay = <0xa>;
+			ti,fifo-depth = <0x1>;
+			ti,dp83867-rxctrl-strap-quirk;
+		};
+		/* U13: PHYADD straps RX_D2 = mode 4, RX_D0 = mode 1 */
+		phy1: phy@c {
+			reg = <0xc>;
+			ti,rx-internal-delay = <0x8>;
+			ti,tx-internal-delay = <0xa>;
+			ti,fifo-depth = <0x1>;
+			ti,dp83867-rxctrl-strap-quirk;
+		};
 	};
 };
-&i2c1 {
-	eeprom: eeprom@58 {
+&i2c0 {
+	/* U51 AT24MAC402, A[2:0] low: EUI-48 block at 0x58, used for GEM2 */
+	gem2_eeprom: eeprom@58 {
 		#address-cells = <1>;
 		#size-cells = <1>;
 		compatible = "atmel,24mac402";
 		pagesize = <256>;
 		read-only;
 		reg = <0x58>;
-		mac_address: mac-address@9A {
+		gem2_mac_address: mac-address@9A {
+			reg = <0x9A 6>;
+		};
+	};
+};
+&i2c1 {
+	/* U53 AT24MAC402, A[2:0] low: EUI-48 block at 0x58, used for GEM3 */
+	gem3_eeprom: eeprom@58 {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		compatible = "atmel,24mac402";
+		pagesize = <256>;
+		read-only;
+		reg = <0x58>;
+		gem3_mac_address: mac-address@9A {
 			reg = <0x9A 6>;
 		};
 	};
