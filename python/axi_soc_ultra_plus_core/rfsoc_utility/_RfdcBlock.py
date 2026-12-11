@@ -1211,7 +1211,7 @@ class RfdcBlock(pr.Device):
 
                     self.add(ConfigVariable(
                         name         = 'ThresholdOffTriggerCnt',
-                        description  = 'The number of times value must exceed Threshold before turning off.',
+                        description  = 'The number of times value must be less than Threshold before turning off.',
                         offset       = 0x198,
                         bitSize      = 16,
                         mode         = 'RW',
