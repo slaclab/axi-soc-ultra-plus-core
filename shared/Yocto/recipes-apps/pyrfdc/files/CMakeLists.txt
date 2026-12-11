@@ -34,6 +34,3 @@ set_target_properties(PyRFdc PROPERTIES PREFIX "" SUFFIX ".so")
 
 # Add linker flags explicitly
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -lrfdc -lmetal")
-
-# Install the module into the system's Python site-packages directory
-install(TARGETS PyRFdc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}/site-packages/)

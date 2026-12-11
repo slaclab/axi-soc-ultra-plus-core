@@ -59,8 +59,11 @@ Prerequisites
 
 Every board in the table below wires QSPI as ``Dual Parallel`` with a
 ``x4`` data mode, which is the ``qspi-x8-dual_parallel`` flash type.  Only
-the density differs.  (The KV260 configures QSPI as ``Single`` and the
-RFSoC 4x2 leaves it disabled, so neither is covered here.)  Read it from the ``parallel-memories`` property of the
+the density differs.  (The KV260 and KR260 configure QSPI as ``Single`` and the
+RFSoC 4x2 leaves it disabled, so none of them is covered here.  Do not run
+``program_qspi_flash.sh`` on a KR260: its QSPI starts with AMD's ImageSelector,
+and ``BOOT.BIN`` goes into an A/B slot as described in
+``hardware/XilinxKriaKr260/README.md``.)  Read it from the ``parallel-memories`` property of the
 ``&qspi`` node in the board's device tree, which lists the size of each of
 the two parallel devices:
 
@@ -228,7 +231,7 @@ The board is **left in JTAG boot mode** afterwards, via the ``0xff5e0200``
 override.  A power-cycle clears that override and the ``M[3:0]`` straps take
 effect again, so if the straps already select QSPI (``0b0010`` = QSPI32) a
 plain power-cycle is all you need.  To switch boot mode *without* a
-power-cycle, write ``0x2100`` (Quad-SPI 32-bit dual-parallel) to
+power-cycle, write ``0x2100`` (QSPI32, Quad-SPI with 32-bit addressing) to
 ``0xff5e0200`` and ``rst -system``.  The script prints this reminder when it
 finishes.
 

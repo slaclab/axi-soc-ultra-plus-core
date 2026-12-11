@@ -25,6 +25,8 @@ setup (
    packages=['axi_soc_ultra_plus_core',
              'axi_soc_ultra_plus_core/hardware',
              'axi_soc_ultra_plus_core/hardware/RealDigitalRfSoC4x2',
+             'axi_soc_ultra_plus_core/hardware/SlacRfmcCarrier',
+             'axi_soc_ultra_plus_core/hardware/XilinxZcu111',
              'axi_soc_ultra_plus_core/hardware/XilinxZcu208',
              'axi_soc_ultra_plus_core/hardware/XilinxZcu216',
              'axi_soc_ultra_plus_core/rfsoc_utility',

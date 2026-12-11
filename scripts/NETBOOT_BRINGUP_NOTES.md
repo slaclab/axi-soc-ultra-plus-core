@@ -314,11 +314,11 @@ Added after the bring-up above, in response to the PR review. The netboot hook i
 **PXE-first**: `pxe get` fetches a pxelinux config from `${serverip}` and `pxe boot` loads
 and boots the FIT that config names; the direct `tftpboot 0x10000000 image.ub && bootm
 0x10000000` stays as the in-`netboot` fallback for when no PXE config is served. The
-expanded `netboot` env value (as shipped today, including the `serverip` save/restore from
-§2 and the `@LOADPL_SEL@` bitstream hook from §7, with `run loadpl_skip` shown here for a
-`fallback` build):
+expanded `netboot` env value (as shipped today, with the `serverip` save/restore from §2
+now factored into `netdhcp` / `netdhcp_alt`, and the `@LOADPL_SEL@` bitstream hook from §7
+shown as `run loadpl_skip` for a `fallback` build):
 ```
-if test -n "${ipaddr}"; then true; else if test -n "${serverip}"; then setenv _sip ${serverip}; dhcp && setenv serverip ${_sip} && setenv tftpserverip && setenv _sip; else dhcp; fi; fi && run loadpl_skip && if pxe get; then pxe boot; else tftpboot 0x10000000 image.ub && bootm 0x10000000; fi
+if test -n "${ipaddr}"; then true; else if test -n "${netboot_alt_eth}"; then run netdhcp_alt; else run netdhcp; fi; fi && run loadpl_skip && if pxe get; then pxe boot; else tftpboot 0x10000000 image.ub && bootm 0x10000000; fi
 ```
 
 - **Config search order** (built into `pxe get`): the MAC-based name
@@ -464,8 +464,10 @@ fetches the bitstream over TFTP and `fpga load`s it before booting the kernel, b
 | `sd-only` (default)  | `loadpl_skip` (`true`) | same no-op, but moot on the boot path: `bootcmd` never runs `netboot`. Only reachable via a manual `run netboot` |
 
 ```
-loadpl_net = setexpr macfn gsub : - ${ethaddr} && if tftpboot 0x10000000 system.bit.${macfn}; then true; elif tftpboot 0x10000000 system.bin.${macfn}; then true; elif tftpboot 0x10000000 system.bit; then true; else tftpboot 0x10000000 system.bin; fi && fpga load 0 0x10000000 ${filesize}
-netboot    = if test -n "${ipaddr}"; then true; else if test -n "${serverip}"; then setenv _sip ${serverip}; dhcp && setenv serverip ${_sip} && setenv tftpserverip && setenv _sip; else dhcp; fi; fi && run @LOADPL_SEL@ && if pxe get; then pxe boot; else tftpboot 0x10000000 image.ub && bootm 0x10000000; fi
+loadpl_net  = if test -n "${netboot_mac}"; then setexpr macfn gsub : - ${netboot_mac}; else setexpr macfn gsub : - ${ethaddr}; fi && if tftpboot 0x10000000 system.bit.${macfn}; then true; elif tftpboot 0x10000000 system.bin.${macfn}; then true; elif tftpboot 0x10000000 system.bit; then true; else tftpboot 0x10000000 system.bin; fi && fpga load 0 0x10000000 ${filesize}
+netdhcp     = if test -n "${serverip}"; then setenv _sip ${serverip}; dhcp && setenv serverip ${_sip} && setenv tftpserverip && setenv _sip; else dhcp; fi
+netdhcp_alt = setenv ethrotate no; if run netdhcp; then true; elif setenv ethact ${netboot_alt_eth} && run netdhcp; then setenv netboot_mac ${@NETBOOT_ALT_ETH@addr}; else setenv ethact; setenv ethrotate; false; fi
+netboot     = if test -n "${ipaddr}"; then true; else if test -n "${netboot_alt_eth}"; then run netdhcp_alt; else run netdhcp; fi; fi && run @LOADPL_SEL@ && if pxe get; then pxe boot; else tftpboot 0x10000000 image.ub && bootm 0x10000000; fi
 ```
 
 - **Halt-on-failure by `&&` chaining.** In `tftp-only`, a failed bitstream fetch **or** a
