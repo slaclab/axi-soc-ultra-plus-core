@@ -47,10 +47,10 @@
 ##    over the serial console:
 ##      setenv serverip 10.0.0.1
 ##      mmc dev 0 && mmc rescan
-##      tftpboot ${scratch_addr} BOOT.BIN
-##      fatwrite mmc 0:1 ${scratch_addr} BOOT.BIN ${filesize}
-##      tftpboot ${scratch_addr} image.ub
-##      fatwrite mmc 0:1 ${scratch_addr} image.ub ${filesize}
+##      tftpboot 0x10000000 BOOT.BIN
+##      fatwrite mmc 0:1 0x10000000 BOOT.BIN ${filesize}
+##      tftpboot 0x10000000 image.ub
+##      fatwrite mmc 0:1 0x10000000 image.ub ${filesize}
 ##      reset
 ##    `fatwrite mmc 0:1` is the FAT-partition, filename-addressed write
 ##    primitive -- it mirrors the read-side `fatload` the distro-boot script
