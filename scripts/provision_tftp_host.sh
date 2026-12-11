@@ -72,7 +72,7 @@ function show_help {
 }
 
 function die {
-    echo "$@"
+    echo "$@" >&2
     exit 1
 }
 
@@ -211,7 +211,7 @@ else
    projectGlob=$(board_to_project_glob "$board")
    buildRoot="/u1/${USER}/build/YoctoProjects"
    src=$(find "$buildRoot" -path "*${projectGlob}*/linux/image.ub" \
-           -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
+           -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2- || true)
    [ -n "$src" ] || die "No image.ub found for board '$board' under $buildRoot"
 fi
 
