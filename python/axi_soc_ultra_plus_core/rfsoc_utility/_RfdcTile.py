@@ -847,7 +847,7 @@ class RfdcTile(pr.Device):
             bitSize      = 64,
             mode         = 'RO',
             base         = pr.Double,
-            units        = 'GSPS',
+            units        = 'MSPS',
             disp         = '{:1.0f}',
             hidden       = True,
         ))
@@ -862,7 +862,7 @@ class RfdcTile(pr.Device):
             bitSize      = 64,
             mode         = 'RO',
             base         = pr.Double,
-            units        = 'GSPS',
+            units        = 'MSPS',
             disp         = '{:1.0f}',
             hidden       = True,
         ))
