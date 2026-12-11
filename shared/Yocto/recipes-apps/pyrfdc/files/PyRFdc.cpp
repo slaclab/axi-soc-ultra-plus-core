@@ -1258,9 +1258,10 @@ void PyRFdc::GetIPStatus() {
         // https://docs.amd.com/r/en-US/pg269-rf-data-converter/struct-XRFdc_TileStatus
         data_  = uint32_t(TileStatus.IsEnabled&0x1)      <<0; // BIT0
         data_ |= uint32_t(TileStatus.TileState&0xF)      <<1; // BIT4:BIT1
-        data_ |= uint32_t(TileStatus.BlockStatusMask&0x3)<<5; // BIT6:BIT5
+        // BIT6:BIT5 reserved (previously a truncated 2-bit BlockStatusMask)
         data_ |= uint32_t(TileStatus.PowerUpState&0x1)   <<7; // BIT7
         data_ |= uint32_t(TileStatus.PLLState&0x1)       <<8; // BIT8
+        data_ |= uint32_t(TileStatus.BlockStatusMask&0xF)<<9; // BIT12:BIT9
 
     }
 

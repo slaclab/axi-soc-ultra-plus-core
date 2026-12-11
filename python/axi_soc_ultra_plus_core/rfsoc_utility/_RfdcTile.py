@@ -317,10 +317,10 @@ class RfdcTile(pr.Device):
 
                 self.add(pr.RemoteVariable(
                     name         = 'BlockStatus',
-                    description  = 'Bit mask for converter status. 1 indicates converter enable',
+                    description  = 'Bit mask for converter status, bit n is block n. 1 indicates converter enable',
                     offset       = 0x010,
-                    bitSize      = 2,
-                    bitOffset    = 5,
+                    bitSize      = 4,
+                    bitOffset    = 9,
                     mode         = 'RO',
                     hidden       = True,
                 ))
