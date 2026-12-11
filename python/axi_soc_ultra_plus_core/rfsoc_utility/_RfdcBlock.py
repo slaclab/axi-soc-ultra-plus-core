@@ -318,22 +318,20 @@ class RfdcBlock(pr.Device):
 
                 self.add(pr.RemoteVariable(
                     name         = 'IsFIFOFlagsEnabled',
-                    description  = 'FIFO flags enabled mask; 1 is enabled, otherwise 0.',
+                    description  = 'FIFO flags enabled mask: bit0 = overflow, bit1 = underflow; 1 is enabled, otherwise 0.',
                     offset       = 0x008,
-                    bitSize      = 1,
+                    bitSize      = 2,
                     bitOffset    = 25,
                     mode         = 'RO',
-                    base         = pr.Bool,
                 ))
 
                 self.add(pr.RemoteVariable(
                     name         = 'IsFIFOFlagsAsserted',
-                    description  = 'FIFO flags asserted mask; 1 is enabled, otherwise 0',
+                    description  = 'FIFO flags asserted mask: bit0 = overflow, bit1 = underflow; 1 is asserted, otherwise 0',
                     offset       = 0x008,
-                    bitSize      = 1,
-                    bitOffset    = 26,
+                    bitSize      = 2,
+                    bitOffset    = 27,
                     mode         = 'RO',
-                    base         = pr.Bool,
                 ))
 
         # Adding the BlockStatus device
@@ -840,14 +838,14 @@ class RfdcBlock(pr.Device):
                 bitSize      = 32,
                 mode         = 'RO',
                 disp         = '{:d}',
-                units        = 'μA',
+                units        = 'μA' if gen3 else 'mA',
                 pollInterval = 1,
             ))
 
         #######################################################################################
         # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_SetDACVOP-Gen-3/DFE
         #######################################################################################
-        if not isAdc:
+        if not isAdc and gen3:
             self.add(ConfigVariable(
                 name         = 'DACVOP',
                 description  = 'VOP μA current is used to update the corresponding block level registers.',
@@ -1211,7 +1209,7 @@ class RfdcBlock(pr.Device):
 
                     self.add(ConfigVariable(
                         name         = 'ThresholdOffTriggerCnt',
-                        description  = 'The number of times value must exceed Threshold before turning off.',
+                        description  = 'The number of times value must be less than Threshold before turning off.',
                         offset       = 0x198,
                         bitSize      = 16,
                         mode         = 'RW',

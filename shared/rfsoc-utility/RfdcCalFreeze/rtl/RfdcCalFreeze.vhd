@@ -186,7 +186,8 @@ architecture rtl of RfdcCalFreeze is
    -- Root of the tree, the magnitude of the clock
    constant MAG_INDEX_C   : natural  := TREE_SIZE_C - 1;
    -- Mean per (complex) sample: the window holds 2^(Window + SHIFT_C) of them
-   constant SHIFT_C       : natural  := log2(SAMPLE_PER_CYCLE_G);
+   -- (surf log2() returns 1 for an input of 1, so special-case it)
+   constant SHIFT_C       : natural  := ite(SAMPLE_PER_CYCLE_G = 1, 0, log2(SAMPLE_PER_CYCLE_G));
 
    -- |x| of a 16-bit sample is 32768 at most: 17 bits
    constant ABS_WIDTH_C : natural := 17;

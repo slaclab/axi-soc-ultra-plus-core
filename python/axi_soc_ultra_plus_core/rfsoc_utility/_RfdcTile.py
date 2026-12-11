@@ -317,10 +317,10 @@ class RfdcTile(pr.Device):
 
                 self.add(pr.RemoteVariable(
                     name         = 'BlockStatus',
-                    description  = 'Bit mask for converter status. 1 indicates converter enable',
+                    description  = 'Bit mask for converter status, bit n is block n. 1 indicates converter enable',
                     offset       = 0x010,
-                    bitSize      = 2,
-                    bitOffset    = 5,
+                    bitSize      = 4,
+                    bitOffset    = 9,
                     mode         = 'RO',
                     hidden       = True,
                 ))
@@ -338,7 +338,7 @@ class RfdcTile(pr.Device):
 
                 self.add(pr.RemoteVariable(
                     name         = 'PLLState',
-                    description  = 'Indicates power-up status',
+                    description  = 'Indicates PLL lock status (1 = locked)',
                     offset       = 0x010,
                     bitSize      = 1,
                     bitOffset    = 8,
@@ -847,7 +847,7 @@ class RfdcTile(pr.Device):
             bitSize      = 64,
             mode         = 'RO',
             base         = pr.Double,
-            units        = 'GSPS',
+            units        = 'MSPS',
             disp         = '{:1.0f}',
             hidden       = True,
         ))
@@ -862,7 +862,7 @@ class RfdcTile(pr.Device):
             bitSize      = 64,
             mode         = 'RO',
             base         = pr.Double,
-            units        = 'GSPS',
+            units        = 'MSPS',
             disp         = '{:1.0f}',
             hidden       = True,
         ))

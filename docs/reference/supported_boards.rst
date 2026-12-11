@@ -56,7 +56,9 @@ The following application repos target different Xilinx Zynq UltraScale+ SoC boa
      - SimpleSlacRfmcCarrierExample
      - Pending verification
 
-The ``hardware/TrenzTe0835`` board directory has no public ``Simple-*-Example`` repo.
+The ``hardware/TrenzTe0835`` and ``hardware/XilinxKriaKr260`` board directories have no
+public ``Simple-*-Example`` repo.  For the KR260 boot chain and QSPI slot layout, see
+``hardware/XilinxKriaKr260/README.md``.
 
 Finding the target directory name
 ---------------------------------

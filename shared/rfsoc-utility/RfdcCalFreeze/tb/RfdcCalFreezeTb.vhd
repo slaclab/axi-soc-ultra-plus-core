@@ -88,6 +88,13 @@ architecture testbed of RfdcCalFreezeTb is
    signal iqReadMaster  : AxiLiteReadMasterType  := AXI_LITE_READ_MASTER_INIT_C;
    signal iqReadSlave   : AxiLiteReadSlaveType   := AXI_LITE_READ_SLAVE_INIT_C;
 
+   -- U_One
+   signal oneAdc         : slv(15 downto 0)       := fill(1000, 1);
+   signal oneWriteMaster : AxiLiteWriteMasterType := AXI_LITE_WRITE_MASTER_INIT_C;
+   signal oneWriteSlave  : AxiLiteWriteSlaveType  := AXI_LITE_WRITE_SLAVE_INIT_C;
+   signal oneReadMaster  : AxiLiteReadMasterType  := AXI_LITE_READ_MASTER_INIT_C;
+   signal oneReadSlave   : AxiLiteReadSlaveType   := AXI_LITE_READ_SLAVE_INIT_C;
+
    signal passed : sl := '0';
 
 begin
@@ -168,6 +175,28 @@ begin
          axilWriteMaster => iqWriteMaster,
          axilWriteSlave  => iqWriteSlave);
 
+   U_One : entity axi_soc_ultra_plus_core.RfdcCalFreeze
+      generic map (
+         TPD_G              => TPD_G,
+         COMMON_CLK_G       => true,
+         NUM_CH_G           => 1,
+         IQ_MODE_G          => false,
+         SAMPLE_PER_CYCLE_G => 1,
+         WINDOW_INIT_G      => WINDOW_C,
+         HOLD_OFF_INIT_G    => 1)
+      port map (
+         -- ADC samples (dspClk domain)
+         dspClk          => axilClk,
+         dspRst          => axilRst,
+         adcI0           => oneAdc,
+         -- AXI-Lite Interface (axilClk domain)
+         axilClk         => axilClk,
+         axilRst         => axilRst,
+         axilReadMaster  => oneReadMaster,
+         axilReadSlave   => oneReadSlave,
+         axilWriteMaster => oneWriteMaster,
+         axilWriteSlave  => oneWriteSlave);
+
    ---------------------------------
    -- AXI-Lite Register Transactions
    ---------------------------------
@@ -187,6 +216,14 @@ begin
          axiLiteBusSimRead(axilClk, iqReadMaster, iqReadSlave, addr, rdData);
          assert (rdData = expected)
             report "U_Iq." & name & " = 0x" & hstr(rdData) & ", expected 0x" & hstr(expected)
+            severity failure;
+      end procedure;
+
+      procedure checkOne (addr : slv(31 downto 0); expected : slv(31 downto 0); name : string) is
+      begin
+         axiLiteBusSimRead(axilClk, oneReadMaster, oneReadSlave, addr, rdData);
+         assert (rdData = expected)
+            report "U_One." & name & " = 0x" & hstr(rdData) & ", expected 0x" & hstr(expected)
             severity failure;
       end procedure;
 
@@ -255,6 +292,12 @@ begin
       checkIq(MAGNITUDE0_C, x"0000_0258", "Magnitude[0]");
       checkIq(CAL_FREEZE_C, x"0000_0000", "CalFreeze");
       assert (iqCalFreeze = "0") report "U_Iq.adcCalFreeze /= 0 after the signal returned" severity failure;
+
+      ------------------------------------------
+      -- U_One: 1 real channel, 1 sample/clk
+      ------------------------------------------
+      -- The mean must not be shifted by an extra bit when SAMPLE_PER_CYCLE_G = 1
+      checkOne(MAGNITUDE0_C, x"0000_03E8", "Magnitude[0]");  -- 1000
 
       passed <= '1';
       report "RfdcCalFreezeTb PASSED" severity note;
