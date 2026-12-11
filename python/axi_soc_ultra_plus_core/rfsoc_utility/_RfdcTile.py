@@ -338,7 +338,7 @@ class RfdcTile(pr.Device):
 
                 self.add(pr.RemoteVariable(
                     name         = 'PLLState',
-                    description  = 'Indicates power-up status',
+                    description  = 'Indicates PLL lock status (1 = locked)',
                     offset       = 0x010,
                     bitSize      = 1,
                     bitOffset    = 8,
