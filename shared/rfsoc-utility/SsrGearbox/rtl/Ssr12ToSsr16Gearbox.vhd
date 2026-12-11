@@ -40,6 +40,7 @@ entity Ssr12ToSsr16Gearbox is
       -- 2xSSR_IN_G Read Interface
       rdClk   : in  sl;
       rdRst   : in  sl;
+      rdValid : out sl;
       rdData  : out Slv256Array(NUM_CH_G-1 downto 0));
 end Ssr12ToSsr16Gearbox;
 
@@ -76,13 +77,13 @@ begin
          slaveClk    => wrClk,
          slaveRst    => wrRst,
          slaveData   => slaveData,
-         slaveValid  => '1',
+         slaveValid  => wrValid,
          slaveReady  => open,
          -- Master Interface
          masterClk   => rdClk,
          masterRst   => rdRst,
          masterData  => masterData,
-         masterValid => open,
+         masterValid => rdValid,
          masterReady => '1');
 
    ob_map : process (masterData) is
