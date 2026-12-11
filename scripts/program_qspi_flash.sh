@@ -360,7 +360,7 @@ echo "Extracting $tarball"
 tar -xzf "$tarball" --directory="$tmpDir" || die "Failed to extract '$tarball'"
 
 ##############################################################################
-# Images to program, "name:offset", in flash order. BOOT.BIN is opt-in (-B):
+# Images to program, "name:offset", in flash order.
 # BOOT.BIN carries the FSBL and U-Boot and is programmed by default (-S skips
 # it). It is all that TFTP network boot needs resident, so it is the only image
 # written by default:
