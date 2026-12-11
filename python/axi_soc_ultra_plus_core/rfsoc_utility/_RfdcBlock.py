@@ -847,7 +847,7 @@ class RfdcBlock(pr.Device):
         #######################################################################################
         # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_SetDACVOP-Gen-3/DFE
         #######################################################################################
-        if not isAdc:
+        if not isAdc and gen3:
             self.add(ConfigVariable(
                 name         = 'DACVOP',
                 description  = 'VOP μA current is used to update the corresponding block level registers.',
