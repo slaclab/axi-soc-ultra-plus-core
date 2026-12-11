@@ -47,7 +47,7 @@ armDapTarget=
 bootModeReg=0xff5e0200
 bootModeJtag=0x0100
 bootModeTimeout=30 # seconds to wait for the arm_dap to enumerate the PSU target
-bootModeFlash=0x2100 # Quad-SPI (32-bit, dual-parallel)
+bootModeFlash=0x2100 # QSPI32 (Quad-SPI, 32-bit addressing)
 
 function show_help {
    echo "USAGE: $0 -f PATH [-t FLASH_TYPE] [-d DENSITY] [-e PATH] [-a] [-S] [-n] [-c] [-F] [-J] [-x TOOL] [-p PATH] [-H]"
