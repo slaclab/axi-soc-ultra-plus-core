@@ -112,8 +112,11 @@ Quad-SPI (32-bit, dual-parallel) boot mode
    con
    disconnect
 
-SD0 (SD 2.0) boot mode
-----------------------
+SD0 (SD 2.0) boot mode (RFSoC 4x2)
+----------------------------------
+
+Only the RealDigital RFSoC 4x2 wires its SD card to SD0.  Every other board
+in ``hardware/`` with a PS SD card uses SD1; see the next two sections.
 
 .. code-block:: text
 
@@ -122,6 +125,38 @@ SD0 (SD 2.0) boot mode
    targets -set -nocase -filter {name =~ "*PSU*"}
    stop
    mwr  0xff5e0200 0x3100
+   rst -system
+   con
+   disconnect
+
+SD1 (SD 2.0) boot mode
+----------------------
+
+.. code-block:: text
+
+   xsdb
+   connect
+   targets -set -nocase -filter {name =~ "*PSU*"}
+   stop
+   mwr  0xff5e0200 0x5100
+   rst -system
+   con
+   disconnect
+
+SD1 LS (SD 3.0, level shifter) boot mode
+----------------------------------------
+
+Use this on boards whose SD1 card slot is behind a level shifter (for
+example the KV260, whose SD-boot straps are ``MODE[3:0] = 1110``).  Check the
+board user guide's SD boot-mode switch setting if unsure which SD1 mode applies.
+
+.. code-block:: text
+
+   xsdb
+   connect
+   targets -set -nocase -filter {name =~ "*PSU*"}
+   stop
+   mwr  0xff5e0200 0xE100
    rst -system
    con
    disconnect
