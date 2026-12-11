@@ -3383,7 +3383,9 @@ void PyRFdc::IsADCDigitalPathEnabled() {
         // Else read
         } else {
             // https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_IsADCDigitalPathEnabled
-            data_ = XRFdc_IsADCDigitalPathEnabled(RFdcInstPtr_, tileId_, blockId_) + 1; // Adding a plus one help with software known when RemoteVariable not read yet
+            // Returns 1 if enabled, else 0 (xrfdc_dp.c), not the XRFDC_SUCCESS/XRFDC_FAILURE
+            // listed in PG269, so no plus one here
+            data_ = XRFdc_IsADCDigitalPathEnabled(RFdcInstPtr_, tileId_, blockId_);
         }
     }
 
@@ -3410,7 +3412,9 @@ void PyRFdc::IsDACDigitalPathEnabled() {
         // Else read
         } else {
             // https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_IsDACDigitalPathEnabled
-            data_ = XRFdc_IsDACDigitalPathEnabled(RFdcInstPtr_, tileId_, blockId_) + 1; // Adding a plus one help with software known when RemoteVariable not read yet
+            // Returns 1 if enabled, else 0 (xrfdc_dp.c), not the XRFDC_SUCCESS/XRFDC_FAILURE
+            // listed in PG269, so no plus one here
+            data_ = XRFdc_IsDACDigitalPathEnabled(RFdcInstPtr_, tileId_, blockId_);
         }
     }
 
