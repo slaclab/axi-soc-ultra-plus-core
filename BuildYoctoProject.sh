@@ -508,7 +508,7 @@ fileList="linux/system.bit linux/BOOT.BIN linux/boot.scr linux/image.ub linux/zy
 
 if [[ -v SOC_IP_STATIC ]]; then
    # File list with static IP
-   echo $SOC_IP_STATIC>>$proj_dir/linux/ip
+   echo "$SOC_IP_STATIC" > "$proj_dir/linux/ip"
    fileList="$fileList linux/ip"
 fi
 
