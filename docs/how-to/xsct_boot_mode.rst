@@ -98,8 +98,8 @@ JTAG boot mode
    rst -system
    disconnect
 
-Quad-SPI (32-bit, dual-parallel) boot mode
-------------------------------------------
+Quad-SPI 32-bit addressing (QSPI32) boot mode
+---------------------------------------------
 
 .. code-block:: text
 
