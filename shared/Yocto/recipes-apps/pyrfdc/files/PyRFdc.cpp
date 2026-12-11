@@ -1295,8 +1295,8 @@ void PyRFdc::GetBlockStatus(uint8_t index) {
             data_  = uint32_t(BlockStatus.AnalogDataPathStatus&0xFF)   <<0; // BIT7:BIT0
             data_ |= uint32_t(BlockStatus.DigitalDataPathStatus&0xFFFF)<<8; // BIT23:BIT8
             data_ |= uint32_t(BlockStatus.DataPathClocksStatus&0x1)   <<24; // BIT24
-            data_ |= uint32_t(BlockStatus.IsFIFOFlagsEnabled&0x1)     <<25; // BIT25
-            data_ |= uint32_t(BlockStatus.IsFIFOFlagsAsserted&0x1)    <<26; // BIT26
+            data_ |= uint32_t(BlockStatus.IsFIFOFlagsEnabled&0x3)     <<25; // BIT26:BIT25 (bit0=overflow, bit1=underflow)
+            data_ |= uint32_t(BlockStatus.IsFIFOFlagsAsserted&0x3)    <<27; // BIT28:BIT27 (bit0=overflow, bit1=underflow)
 
         } else {
             status = XRFDC_FAILURE;

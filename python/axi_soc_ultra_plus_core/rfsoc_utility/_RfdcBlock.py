@@ -318,22 +318,20 @@ class RfdcBlock(pr.Device):
 
                 self.add(pr.RemoteVariable(
                     name         = 'IsFIFOFlagsEnabled',
-                    description  = 'FIFO flags enabled mask; 1 is enabled, otherwise 0.',
+                    description  = 'FIFO flags enabled mask: bit0 = overflow, bit1 = underflow; 1 is enabled, otherwise 0.',
                     offset       = 0x008,
-                    bitSize      = 1,
+                    bitSize      = 2,
                     bitOffset    = 25,
                     mode         = 'RO',
-                    base         = pr.Bool,
                 ))
 
                 self.add(pr.RemoteVariable(
                     name         = 'IsFIFOFlagsAsserted',
-                    description  = 'FIFO flags asserted mask; 1 is enabled, otherwise 0',
+                    description  = 'FIFO flags asserted mask: bit0 = overflow, bit1 = underflow; 1 is asserted, otherwise 0',
                     offset       = 0x008,
-                    bitSize      = 1,
-                    bitOffset    = 26,
+                    bitSize      = 2,
+                    bitOffset    = 27,
                     mode         = 'RO',
-                    base         = pr.Bool,
                 ))
 
         # Adding the BlockStatus device
