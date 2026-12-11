@@ -9,5 +9,6 @@
 ## the terms contained in the LICENSE.txt file.
 ##############################################################################
 
-# Launch jupyter-lab
-cd /app; jupyter lab --ip=0.0.0.0 --no-browser --allow-root --NotebookApp.token='' &
+# Launch jupyter-lab in the foreground: startup-app-init.service is
+# Restart=always, so returning from here makes systemd kill and restart it
+cd /app; exec jupyter lab --ip=0.0.0.0 --no-browser --allow-root --NotebookApp.token=''

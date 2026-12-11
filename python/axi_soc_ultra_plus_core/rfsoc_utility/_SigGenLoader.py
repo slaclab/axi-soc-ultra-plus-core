@@ -40,7 +40,7 @@ class SigGenLoader(pr.Device):
 
         self.DacSigGen    = DacSigGen
         self.numCh        = numCh
-        self.ramDepth     = 2**ramWidth
+        self.ramDepth     = smplPerCycle * 2**ramWidth  # Waveform capacity in samples
         self.smplPerCycle = smplPerCycle
         self._smplRate    = sampleRate
         self._timeBin     = (1.0/sampleRate)
@@ -157,8 +157,8 @@ class SigGenLoader(pr.Device):
         bufLength       = reduce(lcm, wordLengths.values())
 
         ## Check if couldn't find integer multiple
-        if bufLength >= self.ramDepth:
-            click.secho(f'waveform length longer than buffering ({bufLength} >= {self.ramDepth})', fg='red')
+        if bufLength > self.ramDepth:
+            click.secho(f'waveform length longer than buffering ({bufLength} > {self.ramDepth})', fg='red')
             return
 
         self._wordLength = wordLengths
@@ -189,7 +189,7 @@ class SigGenLoader(pr.Device):
             return
 
         ## Check if couldn't find integer multiple
-        if wordLength >= self.ramDepth:
+        if wordLength > self.ramDepth:
             click.secho('waveform length longer than buffering', fg='red')
             return
 
