@@ -840,14 +840,14 @@ class RfdcBlock(pr.Device):
                 bitSize      = 32,
                 mode         = 'RO',
                 disp         = '{:d}',
-                units        = 'μA',
+                units        = 'μA' if gen3 else 'mA',
                 pollInterval = 1,
             ))
 
         #######################################################################################
         # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_SetDACVOP-Gen-3/DFE
         #######################################################################################
-        if not isAdc:
+        if not isAdc and gen3:
             self.add(ConfigVariable(
                 name         = 'DACVOP',
                 description  = 'VOP μA current is used to update the corresponding block level registers.',
