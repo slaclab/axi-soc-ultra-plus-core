@@ -302,6 +302,9 @@ then
    ln -s $aes_stream_drivers/Yocto/recipes-kernel $proj_dir/sources/meta-user/recipes-kernel
    if [ -d $aes_stream_drivers/Yocto/recipes-tests ]; then
       ln -s $aes_stream_drivers/Yocto/recipes-tests $proj_dir/sources/meta-user/recipes-tests
+
+      # Install the samples/tests (provided only by the recipes-tests layer)
+      echo "IMAGE_INSTALL:append = \" axidmasamples\"" >> $proj_dir/build/conf/local.conf
    fi
 
    # Set DMA settings in the local.conf
@@ -312,9 +315,6 @@ then
    # Set the shared U-Boot netboot hook's build-time mode in the local.conf
    echo "UBOOT_NETBOOT_MODE = \"${uboot_netboot_mode}\"" >> $proj_dir/build/conf/local.conf
    setBitstreamAttr "$proj_dir/build/conf/local.conf"
-
-   # Install the samples/tests
-   echo "IMAGE_INSTALL:append = \" axidmasamples\"" >> $proj_dir/build/conf/local.conf
 
    ##############################################################################
    # Add axi-soc-ultra-plus-core's recipes-apps
