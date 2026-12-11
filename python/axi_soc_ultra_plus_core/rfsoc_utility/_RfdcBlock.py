@@ -840,7 +840,7 @@ class RfdcBlock(pr.Device):
                 bitSize      = 32,
                 mode         = 'RO',
                 disp         = '{:d}',
-                units        = 'μA',
+                units        = 'μA' if gen3 else 'mA',
                 pollInterval = 1,
             ))
 
