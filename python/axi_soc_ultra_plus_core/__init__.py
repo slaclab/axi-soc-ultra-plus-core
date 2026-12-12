@@ -1,3 +1,6 @@
+import rogue
+rogue.Version.minVersion('6.14.0')
+
 from axi_soc_ultra_plus_core._AxiVersion     import *
 from axi_soc_ultra_plus_core._SysMonLvAuxDet import *
 from axi_soc_ultra_plus_core._AxiSocCore     import *
