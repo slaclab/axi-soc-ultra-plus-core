@@ -85,17 +85,17 @@ are on ``PATH`` before it starts:
 
 .. code-block:: text
 
-   bash  curl  chrpath  diffstat  git  gzip  lz4c  mkimage
+   bash  curl  chrpath  diffstat  dtc  git  gzip  lz4c  mkimage
 
 On Ubuntu 22.04 these can be installed with:
 
 .. code-block:: bash
 
-   sudo apt-get install -y bash curl chrpath diffstat git gzip liblz4-tool u-boot-tools
+   sudo apt-get install -y bash curl chrpath device-tree-compiler diffstat git gzip liblz4-tool u-boot-tools
 
 .. note::
 
-   If all eight tools are already present on the host, the script's host check passes and
+   If all nine tools are already present on the host, the script's host check passes and
    the bare-metal Yocto path documented below can be used without Docker; BitBake's own
    sanity check reports any other missing Yocto host dependency when the build starts.
    If any are absent, install them or use the Docker path.
