@@ -11,7 +11,8 @@ boot ROM cannot read it, and the starter-kit SOM has no eMMC. The KV260
 SD-boot rework does not apply.
 
 1. The boot ROM runs AMD's ImageSelector from QSPI, which starts `BOOT.BIN`
-   from slot A (`0x200000`) or B (`0xF80000`). Each slot holds `0xD80000` bytes.
+   from slot A (`0x200000`) or B (`0xF80000`). Each slot holds `0xD00000` bytes
+   (the `0x80000` that follows is a read-only ImageSelector copy).
 2. Our `BOOT.BIN` (FSBL, PMU firmware, ATF, U-Boot from the design XSA)
    contains no bitstream.
 3. meta-kria's U-Boot runs `boot.scr` (`boot.cmd.kria`), which scans `usb0`/`usb1`
