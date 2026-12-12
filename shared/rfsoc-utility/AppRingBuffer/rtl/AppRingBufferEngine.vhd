@@ -143,6 +143,7 @@ begin
          port map (
             -- Data to store in ring buffer (dataClk domain)
             dataClk         => dataClk,
+            dataRst         => dataRst,
             dataValid       => dataValid(i),
             dataValue       => dataValues(i),
             extTrig         => extTrigIn,
