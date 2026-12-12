@@ -856,6 +856,7 @@ class RfdcBlock(pr.Device):
                 mode         = 'WO',
                 units        = 'μA',
                 disp         = '{:d}',
+                groups       = ['NoConfig'], # WO with a range: the unread shadow (0) is not a valid value to save
             ))
 
 
