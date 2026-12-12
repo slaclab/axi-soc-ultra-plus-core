@@ -13,7 +13,7 @@
 #echo -ne "\033c"
 
 function show_help {
-   echo "USAGE: $0 -p PATH -n NAME -h HWTYPE -x XSA -T PATH [-l LANES] [-d DESTS] [-t TXCNT] [-r RXCNT] [-s BUFFSZ] [-i IMAGE] [-m MODE] [-e] [-c]"
+   echo "USAGE: $0 -p PATH -n NAME -h HWTYPE -x XSA -T PATH -l LANES -d DESTS -t TXCNT -r RXCNT -s BUFFSZ [-i IMAGE] [-m MODE] [-e] [-c]"
    echo ""
    echo "Required:"
    echo " -p PATH      - Path to the build dir"
@@ -21,13 +21,13 @@ function show_help {
    echo " -h HWTYPE    - Hardware type, must match a directory name in axi-soc-ultra-plus-core/hardware"
    echo " -x XSA       - Path to the XSA file"
    echo " -T PATH      - Path to the firmware/ directory (usually just above the build/ directory)"
-   echo ""
-   echo "Optional:"
    echo " -l LANES     - Number of DMA lanes"
    echo " -d DESTS     - Number of DEST per lane"
    echo " -t TXCNT     - Number of DMA TX buffers"
    echo " -r RXCNT     - Number of DMA RX buffers"
    echo " -s BUFFSZ    - DMA buffer size in bytes"
+   echo ""
+   echo "Optional:"
    echo " -i IMAGE     - Name of the target image (Default: petalinux-image-minimal)"
    echo " -m MODE      - U-Boot boot mode (Default: sd-only):"
    echo "                  'sd-only'   skips netboot entirely; fastest boot, no TFTP server needed"
@@ -97,7 +97,8 @@ function setBitstreamAttr {
    echo "BOOT.BIN bitstream: $([ -z "$attr" ] && echo "omitted (tftp-only)" || echo "embedded")"
 }
 
-if [ -z "$name" ] || [ -z "$path" ] || [ -z "$hwType" ] || [ -z "$xsa" ] || [ -z "$projTop" ]
+if [ -z "$name" ] || [ -z "$path" ] || [ -z "$hwType" ] || [ -z "$xsa" ] || [ -z "$projTop" ] || \
+   [ -z "$numLane" ] || [ -z "$numDest" ] || [ -z "$dmaTxBuffCount" ] || [ -z "$dmaRxBuffCount" ] || [ -z "$dmaBuffSize" ]
 then
    echo "Missing required parameter"
    show_help
