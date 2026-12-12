@@ -4164,7 +4164,7 @@ void PyRFdc::MetalLogLevel() {
         if (metalLogLevel_) {
             metal_set_log_level(METAL_LOG_DEBUG);
         } else {
-            metal_set_log_level(METAL_LOG_ERROR);
+            metal_set_log_level(METAL_LOG_INFO);  // the libmetal start-up level (METAL_INIT_DEFAULTS)
         }
 
     } else {
