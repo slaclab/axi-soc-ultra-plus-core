@@ -122,8 +122,13 @@ class ZynqTcpServer(object):
             self.apiMap = rogue.interfaces.memory.TcpServer('*', 9002)
             self.apiMap >> self.rfdcApi
 
-        except (ImportError, ModuleNotFoundError):
-            print("PyRFdc module is not installed.", flush=True)
+        except ModuleNotFoundError as e:
+            if e.name == 'PyRFdc':
+                print("PyRFdc module is not installed.", flush=True)
+            else:
+                print(f"PyRFdc module failed to load, port 9002 not served: {e}", flush=True)
+        except ImportError as e:
+            print(f"PyRFdc module is installed but failed to load, port 9002 not served: {e}", flush=True)
         except Exception as e:
             print(f"Error initializing PyRFdc, port 9002 not served: {e}", flush=True)
 
