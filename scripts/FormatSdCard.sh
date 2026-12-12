@@ -35,8 +35,8 @@
 ##
 ## Run this as a NORMAL USER, and do not run it with sudo. Only the steps that
 ## actually need root are individually sudo'd, and the sudo timestamp is
-## refreshed up front so the password prompt appears before the confirmation
-## rather than in the middle of the run.
+## refreshed right after the confirmation, so the password prompt appears
+## before any work starts rather than in the middle of the run.
 ##############################################################################
 
 set -euo pipefail
