@@ -226,7 +226,9 @@ echo "Formatting ${part}1 as FAT32 (label 'boot')"
 sudo mkfs.vfat -F 32 -n boot "${part}1"
 
 echo "Formatting ${part}2 as ext4 (label 'root')"
-sudo mkfs.ext4 -q -L root "${part}2"
+# -F because neither wipefs on the whole disk nor sfdisk clears an ext4 left in
+# p2 by an earlier run, and on a terminal mke2fs would stop to ask about it
+sudo mkfs.ext4 -q -F -L root "${part}2"
 
 ##############################################################################
 # Load the boot images onto the boot partition.
