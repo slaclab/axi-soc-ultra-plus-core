@@ -475,6 +475,10 @@ fi
 # mkdir custom image dump dir (if not existing)
 mkdir -p $proj_dir/linux
 
+# Remove the previous run's outputs, so a failed step below cannot ship a stale file
+rm -f $proj_dir/linux/system.bit $proj_dir/linux/BOOT.BIN $proj_dir/linux/boot.scr \
+      $proj_dir/linux/zynqmp_fsbl.elf $proj_dir/linux/image.ub
+
 # Go to deploy image dir
 cd $deploy_dir
 
@@ -501,7 +505,7 @@ if [ -f linux.bin.gz ]; then
 fi
 gzip -k linux.bin
 cp $axi_soc_ultra_plus_core/shared/Yocto/image.its .
-mkimage -f image.its $proj_dir/linux/image.ub  > /dev/null
+mkimage -f image.its $proj_dir/linux/image.ub  > /dev/null || die "mkimage failed to build image.ub"
 
 # Default file list
 fileList="linux/system.bit linux/BOOT.BIN linux/boot.scr linux/image.ub linux/zynqmp_fsbl.elf"
@@ -527,7 +531,7 @@ if [ -n "$missingFiles" ]; then
 fi
 
 # Dump a compressed tarball of all the required build output files
-cd $proj_dir && tar -czf $imageDump $fileList
+cd $proj_dir && tar -czf $imageDump $fileList || die "Failed to write $imageDump"
 
 echo "########################################################################"
 echo "Release File List: $fileList"
