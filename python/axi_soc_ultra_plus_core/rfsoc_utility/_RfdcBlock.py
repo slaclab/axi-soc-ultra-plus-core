@@ -945,7 +945,7 @@ class RfdcBlock(pr.Device):
                             offset       = 0x0D0,
                             bitSize      = 32,
                             mode         = 'RW',
-                            number       = 8,
+                            number       = 4,
                             stride       = 4)
 
                     self.addNodes(ConfigVariable,
@@ -954,7 +954,7 @@ class RfdcBlock(pr.Device):
                         offset       = 0x0F0,
                         bitSize      = 32,
                         mode         = 'RW',
-                        number       = 8,
+                        number       = 4,
                         stride       = 4)
 
                     self.addNodes(ConfigVariable,
@@ -963,7 +963,7 @@ class RfdcBlock(pr.Device):
                         offset       = 0x110,
                         bitSize      = 32,
                         mode         = 'RW',
-                        number       = 8,
+                        number       = 4,
                         stride       = 4)
 
                     self.addNodes(ConfigVariable,
