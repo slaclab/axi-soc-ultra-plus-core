@@ -245,7 +245,7 @@ sudo tar xfo "$archive_file" --strip-components=1 --directory="$mount_dir"
 # umount below flushes on its own, but syncing here surfaces a late write error
 # (a too-small -b draining into ENOSPC, say) as its own attributable failure
 # rather than as something emerging from umount while cleanup unwinds
-sudo sync "$mount_dir/"
+sudo sync -f "$mount_dir/"
 
 echo "Contents of ${part}1:"
 ls -la "$mount_dir" | tail -n +2
