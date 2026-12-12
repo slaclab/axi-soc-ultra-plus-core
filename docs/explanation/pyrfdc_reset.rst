@@ -156,8 +156,10 @@ left out of the wait and listed in ``_lastGate['skipped']``, so the sequence doe
 the full timeout on it. A device that is disabled by its enable dependency (the
 ``CheckAdcTileEnabled`` or ``CheckDacTileEnabled`` read not yet processed) stays in the
 wait and misses the gate, since that stale enable is exactly what the wait must not
-trust. A sequence on a disabled ``Rfdc`` device is refused before any restart, as is an
-MTS sync.
+trust. On a disabled ``Rfdc`` device, ``Rfdc.Init()`` is refused before any restart. The
+reset, ``StartUp``, ``ApplyConfig``, ``PllConfigUpdate`` and MTS sync commands return
+without doing anything and without an error, because PyRogue skips the commands of a
+disabled device.
 
 Knocked tiles
 -------------
