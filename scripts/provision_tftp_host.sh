@@ -21,7 +21,7 @@
 ## and only image.ub/PXE are staged.
 ##
 ## -F selects the format. The default is the unconverted Vivado .bit: it needs no
-## bootgen and is the name loadpl_net probes first, so it is the common case.
+## bootgen and is the format loadpl_net probes first, so it is the common case.
 ## 'fpga load' accepts it on current PMUFW at the cost of a much slower load
 ## (~16.6 s versus ~0.2 s for a raw .bin, measured on this design's 34 MB
 ## bitstream). -F bin converts with bootgen and is required on PMUFW <= v1.0,
@@ -256,8 +256,8 @@ fi
 # (diskless) build. The build produces linux/system.bit (a .bit with a Vivado
 # header) next to image.ub.
 #
-# -F bit (the default) copies it unconverted: no bootgen, and it is the first
-# name loadpl_net probes. -F bin converts it with bootgen, which loads far faster
+# -F bit (the default) copies it unconverted: no bootgen, and it is the format
+# loadpl_net probes first. -F bin converts it with bootgen, which loads far faster
 # on current PMUFW and is the only format accepted on PMUFW <= v1.0.
 #
 # loadpl_net probes system.bit.<mac> -> system.bin.<mac> -> system.bit ->

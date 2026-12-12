@@ -190,7 +190,8 @@ Steps
       scripts/provision_tftp_host.sh -b RealDigitalRfSoC4x2 -B -M fc:c2:3d:5a:9a:08
 
    ``-B`` copies ``linux/system.bit`` across unconverted. That needs no
-   Vitis environment, and it is the first name ``loadpl_net`` probes.
+   Vitis environment, and ``.bit`` is the format ``loadpl_net`` tries first
+   at each level (per-MAC, then generic).
    Use ``-F bin`` instead to convert with ``bootgen``
    (``bootgen -arch zynqmp -image <bif> -process_bitstream bin``); that
    requires sourcing your Vitis/Vivado ``settings64.sh`` first to put
