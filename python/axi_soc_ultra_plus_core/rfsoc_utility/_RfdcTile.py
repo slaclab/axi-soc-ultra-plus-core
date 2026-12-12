@@ -651,7 +651,7 @@ class RfdcTile(pr.Device):
 
                 self.add(rfsoc_utility.ConfigVariable(
                     name         = 'ClockSource',
-                    description  = 'This API function gets the clock source for the RF-ADCs/RF-DACs.',
+                    description  = 'Staged clock source (external clock or internal PLL), applied by PllConfigUpdate through XRFdc_DynamicPLLConfig.',
                     offset       = 0x110,
                     bitSize      = 1,
                     mode         = 'RW',
