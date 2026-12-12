@@ -513,7 +513,7 @@ netboot     = if test -n "${ipaddr}"; then true; else if test -n "${netboot_alt_
 
 ### Host staging
 `provision_tftp_host.sh -B` stages `linux/system.bit` unconverted as `/tftpboot/system.bit`
-(no bootgen, no Vitis environment), which is the name `loadpl_net` probes first. `-F bin`
+(no bootgen, no Vitis environment); `loadpl_net` tries `.bit` first at each level. `-F bin`
 converts to a raw `.bin` instead (`bootgen -arch zynqmp -image <bif> -process_bitstream bin`;
 needs Vitis/Vivado `bootgen` on `PATH`) and stages `/tftpboot/system.bin`. `-M <mac>`
 (repeatable) adds per-MAC copies of whichever format is selected. Idempotent (`cmp`-guarded)
