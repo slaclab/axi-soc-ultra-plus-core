@@ -211,8 +211,9 @@ repo="$repo_dir/repo"
 mkdir -p $repo_dir
 if [ ! -f $repo ]
 then
-   curl https://storage.googleapis.com/git-repo-downloads/repo > $repo
-   chmod a+x $repo
+   curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o $repo.tmp || die "Failed to download the repo launcher"
+   chmod a+x $repo.tmp
+   mv $repo.tmp $repo
 fi
 
 # Add repo_dir to your $PATH
