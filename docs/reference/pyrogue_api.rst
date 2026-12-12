@@ -253,7 +253,8 @@ behave as follows:
   wrote them:
 
   - the FabClkOutDiv, PwrModeSettings, calibration coefficient override,
-    DisableFreezePin, FreezeCalibration and DACVOP settings
+    DisableFreezePin, FreezeCalibration and DACVOP settings. DACVOP is not saved or
+    loaded by ``SaveConfig`` / ``LoadConfig``.
   - the threshold clear mode words
   - an external ClockSource
   - the QMC phase settings of blocks that are not an IQ pair
