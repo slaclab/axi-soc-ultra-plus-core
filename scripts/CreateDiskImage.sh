@@ -190,7 +190,7 @@ sudo tar xfo "$archive_file" --directory="$img_boot_mount"/.
 sudo mv "$img_boot_mount"/linux/* "$img_boot_mount"/.
 sudo rm -r "$img_boot_mount"/linux
 # Make sure changes are written
-sudo sync "$img_boot_mount"/
+sudo sync -f "$img_boot_mount"/
 
 echo "Cleaning up..."
 # Unmount the boot partition
