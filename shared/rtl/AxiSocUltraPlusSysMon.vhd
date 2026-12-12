@@ -217,7 +217,7 @@ begin
    U_WTD : entity surf.WatchDogRst
       generic map(
          TPD_G      => TPD_G,
-         DURATION_G => getTimeRatio(AUX_CLK_FREQ_C, 0.2))  -- 1 s timeout
+         DURATION_G => getTimeRatio(AUX_CLK_FREQ_C, 0.2))  -- 5 s timeout (0.2 Hz)
       port map (
          clk    => auxClk,
          monIn  => r.busChangeDet,
