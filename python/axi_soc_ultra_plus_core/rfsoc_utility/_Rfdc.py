@@ -950,7 +950,7 @@ class Rfdc(pr.Device):
             bitSize      = 1,
             mode         = 'RW',
             enum         = {
-                0 : "METAL_LOG_ERROR",
+                0 : "METAL_LOG_INFO",
                 1 : "METAL_LOG_DEBUG",
             },
             hidden       = True,
