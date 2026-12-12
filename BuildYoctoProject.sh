@@ -134,14 +134,14 @@ fi
 ##############################################################################
 
 missing=0
-for tool in bash curl chrpath diffstat git gzip lz4c mkimage; do
+for tool in bash curl chrpath diffstat dtc git gzip lz4c mkimage; do
    command -v "$tool" >/dev/null 2>&1 || { echo "Missing package: $tool"; missing=1; }
 done
 if [ $missing -ne 0 ]; then
    echo ""
    echo "You can install the missing packages with:"
    echo "sudo apt update"
-   echo "sudo apt install -y bash curl chrpath diffstat git gzip liblz4-tool u-boot-tools"
+   echo "sudo apt install -y bash curl chrpath device-tree-compiler diffstat git gzip liblz4-tool u-boot-tools"
    exit 1
 fi
 
