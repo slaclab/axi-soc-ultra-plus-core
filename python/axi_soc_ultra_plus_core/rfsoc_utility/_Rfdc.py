@@ -1906,12 +1906,11 @@ class Rfdc(pr.Device):
     def _globalRestartCmd(self, cmd, isAdc):
         with self._seqLock:
             tiles = self._enabledAdcTiles() if isAdc else self._enabledDacTiles()
-            tileDevs = self.AdcTile if isAdc else self.DacTile
             for i in tiles:
-                tileDevs[i]._reseedResetSeq()
+                self._tileDev(isAdc, i)._reseedResetSeq()
             self._runWithCleanup(
                 lambda: self._writeCommandWord(cmd, 1),
-                lambda: [tileDevs[i]._refreshResetRecord() for i in tiles],
+                lambda: [self._tileDev(isAdc, i)._refreshResetRecord() for i in tiles],
                 f'ResetRecord refresh of the {"ADC" if isAdc else "DAC"} tiles')
 
     #######################################################################################
@@ -1937,12 +1936,11 @@ class Rfdc(pr.Device):
         word = self._customStartUpWord(cmd, startState, endState)
         with self._seqLock:
             tiles = self._enabledAdcTiles() if isAdc else self._enabledDacTiles()
-            tileDevs = self.AdcTile if isAdc else self.DacTile
             for i in tiles:
-                tileDevs[i]._reseedResetSeq()
+                self._tileDev(isAdc, i)._reseedResetSeq()
             self._runWithCleanup(
                 lambda: self._writeCommandWord(cmd, word),
-                lambda: [tileDevs[i]._refreshResetRecord() for i in tiles],
+                lambda: [self._tileDev(isAdc, i)._refreshResetRecord() for i in tiles],
                 f'ResetRecord refresh of the {"ADC" if isAdc else "DAC"} tiles')
 
     # Read-only refresh of the enable chain of every enabled tile, so a block or mixer
