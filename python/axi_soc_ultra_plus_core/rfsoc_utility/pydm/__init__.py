@@ -15,9 +15,6 @@ import pydm
 import pyrogue
 import pyrogue.pydm.data_plugins.rogue_plugin
 
-import rogue
-rogue.Version.minVersion('6.0.0')
-
 def runPyDM(serverList='localhost:9090', ui=None, title=None, sizeX=800, sizeY=1000, maxListExpand=5, maxListSize=100, numAdcCh=1, numDacCh=1):
 
     os.environ['ROGUE_SERVERS'] = serverList

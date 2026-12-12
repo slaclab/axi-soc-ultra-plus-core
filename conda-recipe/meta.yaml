@@ -12,14 +12,14 @@ build:
 requirements:
    build:
      - python>=3.7
-     - rogue>=6.15.0
+     - rogue>=6.14.0
      - git
      - gitpython
      - numpy
 
    run:
      - python>=3.7
-     - rogue>=6.15.0
+     - rogue>=6.14.0
      - numpy
 
 about:

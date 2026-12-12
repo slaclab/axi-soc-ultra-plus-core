@@ -21,8 +21,6 @@ import rogue.interfaces.memory as rim
 import pyrogue as pr
 import axi_soc_ultra_plus_core.rfsoc_utility as rfsoc_utility
 
-rogue.Version.minVersion('6.15.0')
-
 class Rfdc(pr.Device):
 
     # Transaction timeout floor for this device and everything below it. The longest
