@@ -62,8 +62,8 @@ set_property -dict { PACKAGE_PIN E9  IOSTANDARD SUB_LVDS } [get_ports { plSysRef
 
 set_property -dict { PACKAGE_PIN K10 IOSTANDARD LVCMOS18 } [get_ports { sysRefSel }]; # 0=Si5381A, 1=CLK104
 
-set_property -dict { PACKAGE_PIN F12 IOSTANDARD LVCMOS12 } [get_ports { clkMuxSel[0] }]
-set_property -dict { PACKAGE_PIN G12 IOSTANDARD LVCMOS12 } [get_ports { clkMuxSel[1] }]
+set_property -dict { PACKAGE_PIN F12 IOSTANDARD LVCMOS18 } [get_ports { clkMuxSel[0] }]
+set_property -dict { PACKAGE_PIN G12 IOSTANDARD LVCMOS18 } [get_ports { clkMuxSel[1] }]
 
 ##############################################################################
 
