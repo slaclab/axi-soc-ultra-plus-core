@@ -17,6 +17,7 @@ import surf.devices.nxp as nxp
 class Lmk04208(pr.Device):
     def __init__(self, allowHexFileRst=True,**kwargs):
         super().__init__(**kwargs)
+        self.allowHexFileRst = allowHexFileRst
 
         self.add(pr.RemoteVariable(
             name         = 'LmkReg',
@@ -32,6 +33,9 @@ class Lmk04208(pr.Device):
                 for i, line in enumerate(ifd):
                     s = str.split(line)
                     if len(s) == 3:
+                        # 'R0 (INIT)' line: the software reset write
+                        if not self.allowHexFileRst:
+                            continue
                         data = int(s[2], 16)
                     else:
                         data = int(s[1], 16)
