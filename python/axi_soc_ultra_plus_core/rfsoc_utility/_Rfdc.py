@@ -1837,7 +1837,9 @@ class Rfdc(pr.Device):
     def _mtsPrecheck(self, isAdc):
         kind = 'Adc' if isAdc else 'Dac'
         # Same refusal as _runSequence: with the Rfdc device not enabled every tile device
-        # reads 'parent', and the per-tile lines below would point at the tiles instead
+        # reads 'parent', and the per-tile lines below would point at the tiles instead.
+        # This only acts on a direct call of _mtsSyncSequence: through the SyncAdcTiles
+        # and SyncDacTiles commands PyRogue returns before the command function runs
         if self.enable.value() is not True:
             raise RuntimeError(f'{self.Mts.path}.Sync{kind}Tiles refused: {self.path} is not enabled, so no tile would be synchronized')
         mask = int(getattr(self.Mts, f'{kind}Tiles').get(read=True))
