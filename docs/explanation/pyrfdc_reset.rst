@@ -180,8 +180,10 @@ What gets written back
 
 **What counts as written.** A ``ConfigVariable`` (the ``RemoteVariable`` subclass used
 for every re-applied setting) records its value when an operator ``set()``, a GUI edit
-or ``LoadConfig`` writes it. The value is recorded only when the write is confirmed,
-on an enabled device, with ``IgnoreMetalError`` off:
+or ``LoadConfig`` writes it. An operator ``set()`` or GUI edit is recorded only when its
+write is confirmed, on an enabled device, with ``IgnoreMetalError`` off. A ``LoadConfig``
+value is set without a write and written in bulk afterwards, so it is recorded as soon
+as PyRogue accepts it, even if that bulk write is then refused:
 
 - An unconfirmed write (``wait=False``, or any write under ``IgnoreMetalError``) drops
   the earlier record, because the hardware may now hold a value that was never
