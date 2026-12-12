@@ -107,13 +107,14 @@ class Hardware(pr.Device):
 
         # Load the LMX configuration from the TICS Pro software HEX export
         for i in range(3):
+            if lmxCfg[i] is not None:
 
-            self.Tca6416a.OP[1].set(spiMuxSel[i]) # Set the CLK_SPI_MUX_SEL
+                self.Tca6416a.OP[1].set(spiMuxSel[i]) # Set the CLK_SPI_MUX_SEL
 
-            self.Lmx[i].enable.set(True)
-            for x in range(2):
-                self.Lmx[i].LoadCodeLoaderHexFile(lmxCfg[i])
-            self.Lmx[i].enable.set(False)
+                self.Lmx[i].enable.set(True)
+                for x in range(2):
+                    self.Lmx[i].LoadCodeLoaderHexFile(lmxCfg[i])
+                self.Lmx[i].enable.set(False)
 
         self.Tca6416a.enable.set(False)
         time.sleep(1.0)
