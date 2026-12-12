@@ -15,7 +15,7 @@ schema ``<TargetName>-<PRJ_VERSION>-<YYYYMMDDHHMMSS>-<user>-<git-short-SHA>``. T
 
    This walkthrough was authored against:
 
-   - **Vivado:** ``v2025.2`` (64-bit)
+   - **Vivado:** ``v2026.1`` (64-bit)
    - **OS:** Ubuntu 22.04 LTS (x86_64)
    - **Firmware version:** ``v4.1.0.0`` (``PRJ_VERSION = 0x04010000``)
    - **Target FPGA part:** ``xczu48dr-ffvg1517-2-e``
@@ -70,7 +70,7 @@ Vivado installation instead.
 
 **Rogue / PyRogue environment (software)**
 
-Activate the ``rogue_v6.15.0`` conda environment:
+Activate the Rogue conda environment (``rogue_v6.17.0`` in the current example repository):
 
 .. code-block:: bash
 
@@ -143,7 +143,7 @@ Verified example (RFSoC 4x2):
    cd firmware/targets/SimpleRfSoc4x2Example/
    make
 
-**Approximate timing:** ~17 min on a typical Linux build host with Vivado 2025.2.
+**Approximate timing:** ~17 min on a typical Linux build host.
 
 After a successful build, the ``.bit`` and ``.xsa`` artifacts are written to:
 
