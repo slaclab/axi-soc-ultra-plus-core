@@ -660,7 +660,7 @@ class RfdcBlock(pr.Device):
         # Read only on an ADC block, so only the DAC variable is tracked
         self.add((pr.RemoteVariable if isAdc else ConfigVariable)(
             name         = 'FabWrVldWords',
-            description  = 'This API function sets the write fabric data rate for the requested RF-DAC by writing to the corresponding register',
+            description  = 'Write PL data rate (valid words per cycle) of the requested RF-ADC (read-only)' if isAdc else 'This API function sets the write fabric data rate for the requested RF-DAC by writing to the corresponding register',
             offset       = 0x078,
             bitSize      = 32,
             mode         = 'RO' if isAdc else 'RW',
@@ -690,7 +690,7 @@ class RfdcBlock(pr.Device):
         # Read only on a DAC block, so only the ADC variable is tracked
         self.add((ConfigVariable if isAdc else pr.RemoteVariable)(
             name         = 'FabRdVldWords',
-            description  = 'This API function sets the read PL data rate for the requested RF-ADC by writing to the corresponding register',
+            description  = 'This API function sets the read PL data rate for the requested RF-ADC by writing to the corresponding register' if isAdc else 'Read PL data rate (valid words per cycle) of the requested RF-DAC (read-only)',
             offset       = 0x080,
             bitSize      = 32,
             mode         = 'RW' if isAdc else 'RO',
