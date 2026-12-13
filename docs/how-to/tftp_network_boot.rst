@@ -407,9 +407,11 @@ Steps
 
       ``saveenv`` costs more than it looks.  The stored environment takes
       precedence over the one compiled into ``BOOT.BIN`` permanently, and
-      reflashing ``BOOT.BIN`` does **not** update it, because U-Boot keeps
-      the environment in a separate QSPI sector at ``0x1E00000`` that the
-      flash scripts never write.  A later build with a changed ``bootcmd``,
+      reflashing a ``tftp-only`` ``BOOT.BIN`` does **not** update it,
+      because U-Boot keeps the environment in a separate QSPI sector at
+      ``0x1E00000`` that the under-2 MB ``BOOT.BIN`` never reaches (a
+      bitstream-carrying ``BOOT.BIN`` overwrites it instead; see
+      :doc:`qspi_flash`).  A later build with a changed ``bootcmd``,
       ``netboot``, or ``loadpl_net`` is then silently ignored: the board
       keeps booting the old way after an apparently successful reflash.
       Prefer leaving addressing volatile.  To undo a ``saveenv``, erase the
