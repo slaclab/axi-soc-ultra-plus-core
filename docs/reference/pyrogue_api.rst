@@ -354,7 +354,9 @@ The platform package provides a PyDM-based GUI entry point:
 Its signature is ``runPyDM(serverList='localhost:9090', ui=None, title=None, sizeX=800,
 sizeY=1000, maxListExpand=5, maxListSize=100, numAdcCh=1, numDacCh=1)``: it connects to
 a running Rogue server through ``serverList`` and takes no ``root`` argument. Its default
-``ui`` is a ``pydmTop.py`` that the package does not ship, so pass ``ui`` explicitly.
+``ui`` is the shipped ``rfsoc_utility/gui/GuiTop.py`` display, which applies the
+``sizeX``, ``sizeY``, ``title``, ``numAdcCh`` and ``numDacCh`` macros; ``maxListExpand``
+and ``maxListSize`` are accepted but ignored by ``GuiTop``.
 
 The reference application's ``devGui.py`` does not use it. It constructs the ``Root`` in
 a ``with`` block (which starts it) and calls ``pyrogue.pydm.runPyDM()`` with
