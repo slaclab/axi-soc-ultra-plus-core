@@ -725,6 +725,7 @@ class RfdcBlock(pr.Device):
                     bitSize      = 3,
                     mode         = 'WO',
                     enum         = enumUpdateThreshold,
+                    groups       = ['NoConfig'], # WO action: the unread shadow (0) is not a valid argument
                 ))
 
                 #######################################################################################
@@ -738,6 +739,7 @@ class RfdcBlock(pr.Device):
                     bitOffset    = 0,
                     mode         = 'WO',
                     enum         = enumUpdateThreshold,
+                    groups       = ['NoConfig'], # WO with no read: the unread shadow (0) is not a valid argument
                 ))
 
                 self.add(ConfigVariable(
@@ -752,6 +754,7 @@ class RfdcBlock(pr.Device):
                         0x1 : "XRFDC_THRESHOLD_CLRMD_MANUAL_CLR", #define XRFDC_THRESHOLD_CLRMD_MANUAL_CLR 0x1U
                         0x2 : "XRFDC_THRESHOLD_CLRMD_AUTO_CLR",   #define XRFDC_THRESHOLD_CLRMD_AUTO_CLR 0x2U
                     },
+                    groups       = ['NoConfig'], # WO with no read: the unread shadow (0) is not a valid argument
                 ))
 
                 #######################################################################################
@@ -931,6 +934,7 @@ class RfdcBlock(pr.Device):
                             2 : "XRFDC_CAL_BLOCK_GCB",  #define XRFDC_CAL_BLOCK_GCB  2
                             3 : "XRFDC_CAL_BLOCK_TSCB", #define XRFDC_CAL_BLOCK_TSCB 3
                         },
+                        groups       = ['NoConfig'], # WO action: the unread shadow (0) is not a valid argument
                     ))
 
                     ###############################################################################
