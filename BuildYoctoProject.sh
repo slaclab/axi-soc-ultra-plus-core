@@ -507,6 +507,9 @@ if [ -f linux.bin.gz ]; then
 fi
 gzip -k linux.bin
 cp $axi_soc_ultra_plus_core/shared/Yocto/image.its .
+# image.its hardcodes the default image's ramdisk: point it at the image built with -i
+sed -i "s|petalinux-image-minimal|${image}|g" image.its
+[ -f "${image}-zynqmp-user.cpio.gz" ] || die "${image}-zynqmp-user.cpio.gz not found in $deploy_dir (does ${image} build a cpio.gz?)"
 mkimage -f image.its $proj_dir/linux/image.ub  > /dev/null || die "mkimage failed to build image.ub"
 
 # Default file list
