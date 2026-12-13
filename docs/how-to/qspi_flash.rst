@@ -318,8 +318,10 @@ or switch it to QSPI boot without a power-cycle using XSCT (see
 
    Expected and harmless.  U-Boot keeps its environment in a separate sector at
    ``0x1E00000`` (``CONFIG_ENV_OFFSET`` for ZynqMP with
-   ``CONFIG_ENV_IS_IN_SPI_FLASH``, size ``0x40000``), which none of the images
-   programmed here touch, so it reads blank and the CRC cannot match.  U-Boot
+   ``CONFIG_ENV_IS_IN_SPI_FLASH``, size ``0x40000``).  The ``tftp-only``
+   ``BOOT.BIN`` (under 2 MB) does not reach it, so the sector reads blank; a
+   bitstream-carrying ``BOOT.BIN`` (about 34 MB) overwrites it with boot image
+   data (see the warning below).  Either way the CRC cannot match.  U-Boot
    falls back to the environment compiled into ``BOOT.BIN``, which is exactly
    what the ``tftp-only`` flow depends on: ``bootcmd`` comes from
    ``platform-top.h``, not from stored state.
@@ -327,8 +329,8 @@ or switch it to QSPI boot without a power-cycle using XSCT (see
 .. warning::
 
    Do not silence that warning with ``saveenv``.  A saved environment takes
-   precedence over the compiled-in default permanently, and reflashing
-   ``BOOT.BIN`` does **not** update it, because the write never reaches
+   precedence over the compiled-in default permanently, and reflashing the
+   ``tftp-only`` ``BOOT.BIN`` does **not** update it: that write never reaches
    ``0x1E00000``.  A later build with a changed ``bootcmd``, ``netboot``, or
    ``loadpl_net`` is then silently ignored, and that symptom (board still boots
    the old way after a successful reflash) is far more confusing than the
