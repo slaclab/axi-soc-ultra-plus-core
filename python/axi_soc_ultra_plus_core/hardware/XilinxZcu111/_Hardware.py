@@ -17,6 +17,7 @@ import surf.devices.nxp as nxp
 class Lmk04208(pr.Device):
     def __init__(self, allowHexFileRst=True,**kwargs):
         super().__init__(**kwargs)
+        self.allowHexFileRst = allowHexFileRst
 
         self.add(pr.RemoteVariable(
             name         = 'LmkReg',
@@ -32,6 +33,9 @@ class Lmk04208(pr.Device):
                 for i, line in enumerate(ifd):
                     s = str.split(line)
                     if len(s) == 3:
+                        # 'R0 (INIT)' line: the software reset write
+                        if not self.allowHexFileRst:
+                            continue
                         data = int(s[2], 16)
                     else:
                         data = int(s[1], 16)
@@ -107,13 +111,14 @@ class Hardware(pr.Device):
 
         # Load the LMX configuration from the TICS Pro software HEX export
         for i in range(3):
+            if lmxCfg[i] is not None:
 
-            self.Tca6416a.OP[1].set(spiMuxSel[i]) # Set the CLK_SPI_MUX_SEL
+                self.Tca6416a.OP[1].set(spiMuxSel[i]) # Set the CLK_SPI_MUX_SEL
 
-            self.Lmx[i].enable.set(True)
-            for x in range(2):
-                self.Lmx[i].LoadCodeLoaderHexFile(lmxCfg[i])
-            self.Lmx[i].enable.set(False)
+                self.Lmx[i].enable.set(True)
+                for x in range(2):
+                    self.Lmx[i].LoadCodeLoaderHexFile(lmxCfg[i])
+                self.Lmx[i].enable.set(False)
 
         self.Tca6416a.enable.set(False)
         time.sleep(1.0)

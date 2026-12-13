@@ -2,16 +2,18 @@
 source $::env(RUCKUS_PROC_TCL)
 
 #########################################################################################
-# You can install the board files from the Vivado Tcl prompt with the following commands:
+# The RFSoC 4x2 board files are not in the Xilinx Board Store. Get them from RealDigital:
+#    https://github.com/RealDigitalOrg/RFSoC4x2-BSP   (board_files/rfsoc4x2/1.0)
+# then make Vivado find them, for example in your Vivado_init.tcl (see UG895):
 #########################################################################################
-# xhub::refresh_catalog [xhub::get_xstores xilinx_board_store]
-# xhub::install [xhub::get_xitems xilinx.com:xilinx_board_store:rfsoc4x2:1.0]
+# set_param board.repoPaths [list "<path-to>/RFSoC4x2-BSP/board_files"]
+# (or copy board_files/rfsoc4x2 into <Vivado_install>/data/boards/board_files/)
 #########################################################################################
 
 #########################################################################################
 # Usefule Development Notes and URLs:
 #########################################################################################
-# hhttp://dev.realdigital.org/hardware/rfsoc-4x2
+# https://www.realdigital.org/hardware/rfsoc-4x2
 # https://casper-toolflow.readthedocs.io/projects/tutorials/en/latest/tutorials/rfsoc/tut_getting_started.html
 #########################################################################################
 

@@ -11,7 +11,7 @@ unchanged apart from the launch command if you are on an older release
 that still has a working ``xsct``: every command in them is common to both.
 
 See also `Change the boot mode of the Xilinx Zynq UltraScale+ MPSoC from XSCT
-<https://www.zachpfeffer.com/single-post/change-the-boot-mode-of-the-xilinx-zynq-ultrascale-mpsoc-from-xsct>`__.
+<https://www.centennialsoftwaresolutions.com/help/change-the-boot-mode-of-the-xilinx-zynq-ultrascale-mpsoc-from-xsct/>`__.
 
 Prerequisites
 -------------

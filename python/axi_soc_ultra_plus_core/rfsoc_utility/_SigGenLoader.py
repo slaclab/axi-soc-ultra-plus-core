@@ -20,13 +20,6 @@ from math import gcd
 def lcm(a, b):
     return a * b // gcd(a, b)
 
-def common_integer(*numbers):
-    fractions = [Fraction(n).limit_denominator() for n in numbers]
-    multiple  = reduce(lcm, [f.denominator for f in fractions])
-    ints      = [int(f * multiple) for f in fractions]
-    divisor   = reduce(gcd, ints)
-    return [int(n / divisor) for n in ints]
-
 class SigGenLoader(pr.Device):
     def __init__(self,
             DacSigGen    = None,
@@ -94,20 +87,11 @@ class SigGenLoader(pr.Device):
             self._loadAllTones()
 
     def _toneWordLength(self, freqHz):
-        # Calculate the frequency ratio
-        freqRatio = (self._smplRate/freqHz)
+        # Samples per tone period as an exact ratio
+        freqRatio = Fraction(self._smplRate/freqHz).limit_denominator()
 
-        # Calculate the common integers
-        commonInt = common_integer(freqRatio,self.smplPerCycle)
-
-        # Find an integer multiple of unit interval with respect to # of sample per clock cycle
-        for x in commonInt:
-            value = float(x)*freqRatio
-            # Check for zero remainer and multiple of samples per cycle
-            if (np.mod(value, 1) == 0) and (np.mod(value, self.smplPerCycle) == 0):
-                return int(value)
-
-        return -1
+        # Shortest length holding a whole number of periods and of clock cycles
+        return lcm(freqRatio.numerator, self.smplPerCycle)
 
     def _loadTone(self, ch, freqHz, wordLength):
         # Calculate angular frequency & phase

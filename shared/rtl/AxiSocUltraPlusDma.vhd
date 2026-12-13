@@ -356,6 +356,10 @@ begin
                mAxisSlave  => dmaObSlaves(i));
       end generate GEN_VEC;
 
+      -- No DMA engine or stream monitors in the rogue co-simulation
+      axilReadSlaves  <= (others => AXI_LITE_READ_SLAVE_EMPTY_OK_C);
+      axilWriteSlaves <= (others => AXI_LITE_WRITE_SLAVE_EMPTY_OK_C);
+
    end generate;
 
    GEN_DISABLED : if (not DMA_ENABLED_G) generate

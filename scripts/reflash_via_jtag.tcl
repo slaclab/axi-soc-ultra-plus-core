@@ -12,8 +12,8 @@
 ## UltraScale+ boards in this submodule, with a documented recovery net.
 ##
 ## Usage (from an xsct/xsdb shell):
-##   cd submodule/axi-soc-ultra-plus-core
-##   xsct
+##   cd firmware/submodules/axi-soc-ultra-plus-core
+##   xsdb   # or xsct on releases before Vitis 2026.1
 ##   source scripts/reflash_via_jtag.tcl
 ##   warm_inject_reflash /path/to/known-good/u-boot.elf
 ##
@@ -76,7 +76,7 @@
 ##    boot-mode register (no physical SD/JTAG switch access is available)
 ##    and drives the full PMU -> FSBL -> U-Boot download chain. The
 ##    jtag_mode_val override MUST be verified against UG1085's
-##    CRP.BOOT_MODE_USER encoding -- or empirically, by comparing the
+##    CRL_APB.BOOT_MODE_USER encoding -- or empirically, by comparing the
 ##    mrd -force reads below before and after the override -- before this
 ##    path is trusted for a real recovery; do not trust a third-party value
 ##    blind. Rehearse this path once against the current known-good image

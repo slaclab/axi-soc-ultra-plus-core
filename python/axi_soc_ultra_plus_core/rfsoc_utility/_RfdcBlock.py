@@ -700,11 +700,11 @@ class RfdcBlock(pr.Device):
         if gen3 and isAdc:
             #######################################################################################
             # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_SetFabRdVldWordsObs-Gen-3/DFE
-            # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_GetFabWrVldWordsObs-Gen-3/DFE
+            # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_GetFabRdVldWordsObs-Gen-3/DFE
             #######################################################################################
             self.add(ConfigVariable(
                 name         = 'FabRdVldWordsObs',
-                description  = 'Write PL data rate for the observation channel of the requested RF-ADCis returned back to the caller.',
+                description  = 'Read PL data rate (valid words) for the observation channel of the requested RF-ADC.',
                 offset       = 0x084,
                 bitSize      = 32,
                 mode         = 'RW',
@@ -856,6 +856,7 @@ class RfdcBlock(pr.Device):
                 mode         = 'WO',
                 units        = 'μA',
                 disp         = '{:d}',
+                groups       = ['NoConfig'], # WO with a range: the unread shadow (0) is not a valid value to save
             ))
 
 
@@ -904,7 +905,7 @@ class RfdcBlock(pr.Device):
                     ###############################################################################
                     self.add(ConfigVariable(
                         name         = 'CalibrationMode',
-                        description  = 'Method to execute the RFSoC PS rfdc-CalibrationMode executable remotely',
+                        description  = 'RF-ADC calibration mode (XRFdc_SetCalibrationMode / XRFdc_GetCalibrationMode).',
                         offset       = 0x0C4,
                         bitSize      = 2,
                         mode         = 'RW',
@@ -944,7 +945,7 @@ class RfdcBlock(pr.Device):
                             offset       = 0x0D0,
                             bitSize      = 32,
                             mode         = 'RW',
-                            number       = 8,
+                            number       = 4,
                             stride       = 4)
 
                     self.addNodes(ConfigVariable,
@@ -953,7 +954,7 @@ class RfdcBlock(pr.Device):
                         offset       = 0x0F0,
                         bitSize      = 32,
                         mode         = 'RW',
-                        number       = 8,
+                        number       = 4,
                         stride       = 4)
 
                     self.addNodes(ConfigVariable,
@@ -962,7 +963,7 @@ class RfdcBlock(pr.Device):
                         offset       = 0x110,
                         bitSize      = 32,
                         mode         = 'RW',
-                        number       = 8,
+                        number       = 4,
                         stride       = 4)
 
                     self.addNodes(ConfigVariable,

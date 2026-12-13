@@ -13,7 +13,7 @@
 #echo -ne "\033c"
 
 function show_help {
-   echo "USAGE: $0 -p PATH -n NAME -h HWTYPE -x XSA -T PATH [-l LANES] [-d DESTS] [-t TXCNT] [-r RXCNT] [-s BUFFSZ] [-i IMAGE] [-m MODE] [-e] [-c]"
+   echo "USAGE: $0 -p PATH -n NAME -h HWTYPE -x XSA -T PATH -l LANES -d DESTS -t TXCNT -r RXCNT -s BUFFSZ [-i IMAGE] [-m MODE] [-e] [-c]"
    echo ""
    echo "Required:"
    echo " -p PATH      - Path to the build dir"
@@ -21,13 +21,13 @@ function show_help {
    echo " -h HWTYPE    - Hardware type, must match a directory name in axi-soc-ultra-plus-core/hardware"
    echo " -x XSA       - Path to the XSA file"
    echo " -T PATH      - Path to the firmware/ directory (usually just above the build/ directory)"
-   echo ""
-   echo "Optional:"
    echo " -l LANES     - Number of DMA lanes"
    echo " -d DESTS     - Number of DEST per lane"
    echo " -t TXCNT     - Number of DMA TX buffers"
    echo " -r RXCNT     - Number of DMA RX buffers"
    echo " -s BUFFSZ    - DMA buffer size in bytes"
+   echo ""
+   echo "Optional:"
    echo " -i IMAGE     - Name of the target image (Default: petalinux-image-minimal)"
    echo " -m MODE      - U-Boot boot mode (Default: sd-only):"
    echo "                  'sd-only'   skips netboot entirely; fastest boot, no TFTP server needed"
@@ -97,7 +97,8 @@ function setBitstreamAttr {
    echo "BOOT.BIN bitstream: $([ -z "$attr" ] && echo "omitted (tftp-only)" || echo "embedded")"
 }
 
-if [ -z "$name" ] || [ -z "$path" ] || [ -z "$hwType" ] || [ -z "$xsa" ] || [ -z "$projTop" ]
+if [ -z "$name" ] || [ -z "$path" ] || [ -z "$hwType" ] || [ -z "$xsa" ] || [ -z "$projTop" ] || \
+   [ -z "$numLane" ] || [ -z "$numDest" ] || [ -z "$dmaTxBuffCount" ] || [ -z "$dmaRxBuffCount" ] || [ -z "$dmaBuffSize" ]
 then
    echo "Missing required parameter"
    show_help
@@ -134,14 +135,14 @@ fi
 ##############################################################################
 
 missing=0
-for tool in bash curl chrpath diffstat git gzip lz4c mkimage; do
+for tool in bash curl chrpath diffstat dtc git gzip lz4c mkimage; do
    command -v "$tool" >/dev/null 2>&1 || { echo "Missing package: $tool"; missing=1; }
 done
 if [ $missing -ne 0 ]; then
    echo ""
    echo "You can install the missing packages with:"
    echo "sudo apt update"
-   echo "sudo apt install -y bash curl chrpath diffstat git gzip liblz4-tool u-boot-tools"
+   echo "sudo apt install -y bash curl chrpath device-tree-compiler diffstat git gzip liblz4-tool u-boot-tools"
    exit 1
 fi
 
@@ -211,8 +212,9 @@ repo="$repo_dir/repo"
 mkdir -p $repo_dir
 if [ ! -f $repo ]
 then
-   curl https://storage.googleapis.com/git-repo-downloads/repo > $repo
-   chmod a+x $repo
+   curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o $repo.tmp || die "Failed to download the repo launcher"
+   chmod a+x $repo.tmp
+   mv $repo.tmp $repo
 fi
 
 # Add repo_dir to your $PATH
@@ -475,6 +477,10 @@ fi
 # mkdir custom image dump dir (if not existing)
 mkdir -p $proj_dir/linux
 
+# Remove the previous run's outputs, so a failed step below cannot ship a stale file
+rm -f $proj_dir/linux/system.bit $proj_dir/linux/BOOT.BIN $proj_dir/linux/boot.scr \
+      $proj_dir/linux/zynqmp_fsbl.elf $proj_dir/linux/image.ub
+
 # Go to deploy image dir
 cd $deploy_dir
 
@@ -501,7 +507,7 @@ if [ -f linux.bin.gz ]; then
 fi
 gzip -k linux.bin
 cp $axi_soc_ultra_plus_core/shared/Yocto/image.its .
-mkimage -f image.its $proj_dir/linux/image.ub  > /dev/null
+mkimage -f image.its $proj_dir/linux/image.ub  > /dev/null || die "mkimage failed to build image.ub"
 
 # Default file list
 fileList="linux/system.bit linux/BOOT.BIN linux/boot.scr linux/image.ub linux/zynqmp_fsbl.elf"
@@ -527,7 +533,7 @@ if [ -n "$missingFiles" ]; then
 fi
 
 # Dump a compressed tarball of all the required build output files
-cd $proj_dir && tar -czf $imageDump $fileList
+cd $proj_dir && tar -czf $imageDump $fileList || die "Failed to write $imageDump"
 
 echo "########################################################################"
 echo "Release File List: $fileList"
