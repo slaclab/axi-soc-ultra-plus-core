@@ -32,22 +32,23 @@ SYSTEMD_SERVICE:${PN} = "startup-app-init.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 
 do_install() {
-        # Override lane count and tdest count for roguetcpbridge
-        sed -i "s/@DMA_NUM_LANES@/${DMA_NUM_LANES}/g" ${WORKDIR}/startup-app-init
-        sed -i "s/@DMA_NUM_DEST@/${DMA_NUM_DEST}/g"   ${WORKDIR}/startup-app-init
-
-        # Override driver defaults
-        sed -i "s/@DMA_TX_BUFF_COUNT@/${DMA_TX_BUFF_COUNT}/g" ${WORKDIR}/startup-app-init
-        sed -i "s/@DMA_RX_BUFF_COUNT@/${DMA_RX_BUFF_COUNT}/g" ${WORKDIR}/startup-app-init
-        sed -i "s/@DMA_BUFF_SIZE@/${DMA_BUFF_SIZE}/g"         ${WORKDIR}/startup-app-init
+        # Render the lane/tdest counts (roguetcpbridge) and driver defaults into a new file.
+        # The WORKDIR template is left untouched, so a changed DMA_* value is applied when
+        # do_install re-runs. B is WORKDIR here (S = WORKDIR), hence the .rendered name.
+        sed -e "s/@DMA_NUM_LANES@/${DMA_NUM_LANES}/g" \
+            -e "s/@DMA_NUM_DEST@/${DMA_NUM_DEST}/g" \
+            -e "s/@DMA_TX_BUFF_COUNT@/${DMA_TX_BUFF_COUNT}/g" \
+            -e "s/@DMA_RX_BUFF_COUNT@/${DMA_RX_BUFF_COUNT}/g" \
+            -e "s/@DMA_BUFF_SIZE@/${DMA_BUFF_SIZE}/g" \
+            ${WORKDIR}/startup-app-init > ${B}/startup-app-init.rendered
 
         if ${@bb.utils.contains('DISTRO_FEATURES', 'sysvinit', 'true', 'false', d)}; then
                 install -d ${D}${sysconfdir}/init.d/
-                install -m 0755 ${WORKDIR}/startup-app-init ${D}${sysconfdir}/init.d/
+                install -m 0755 ${B}/startup-app-init.rendered ${D}${sysconfdir}/init.d/startup-app-init
         fi
 
         install -d ${D}${bindir}
-        install -m 0755 ${WORKDIR}/startup-app-init ${D}${bindir}/
+        install -m 0755 ${B}/startup-app-init.rendered ${D}${bindir}/startup-app-init
         install -d ${D}${systemd_system_unitdir}
         install -m 0644 ${WORKDIR}/startup-app-init.service ${D}${systemd_system_unitdir}
 }
