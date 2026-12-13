@@ -20,7 +20,7 @@ def runPyDM(serverList='localhost:9090', ui=None, title=None, sizeX=800, sizeY=1
     os.environ['ROGUE_SERVERS'] = serverList
 
     if ui is None or ui == '':
-        ui = os.path.dirname(os.path.abspath(__file__)) + '/pydmTop.py'
+        ui = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'gui', 'GuiTop.py')
 
     if title is None:
         title = "Rogue Server: {}".format(os.getenv('ROGUE_SERVERS'))
