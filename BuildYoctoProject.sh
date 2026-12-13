@@ -433,6 +433,8 @@ do
    val=${kv#*=}
    if grep -q "^${key} *= " "$localConf"
    then
+      oldVal=$(sed -n "s|^${key} *= *\"\(.*\)\".*|\1|p" "$localConf" | tail -1)
+      [ "$oldVal" = "$val" ] || echo "Updating ${key} in local.conf: \"${oldVal}\" -> \"${val}\""
       sed -i "s|^${key} *= .*|${key} = \"${val}\"|" "$localConf"
    else
       echo "${key} = \"${val}\"" >> "$localConf"
