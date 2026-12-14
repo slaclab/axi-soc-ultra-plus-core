@@ -4,10 +4,13 @@
 -- Description: Simulation Testbed for testing the RfdcCalFreeze module
 --
 --    U_Real: 2 real channels of 4 samples per clock behind the async bridge.
---            Channel 0 holds a steady 1000 LSB signal, channel 1 drops to
---            100 LSB and comes back, so the detector freezes and releases it.
+--            Channel 0 holds a steady 1000 LSB signal, channel 1 starts at
+--            100 LSB and is raised to 1000 LSB, so the detector freezes and
+--            then releases it.
 --    U_Iq  : 1 I/Q channel of 2 complex samples per clock on a common clock,
 --            |I|+|Q| of 400 LSB (below Threshold) then 600 LSB (above).
+--    U_One : 1 real channel of 1 sample per clock on a common clock, a steady
+--            1000 LSB signal that must read back as Magnitude[0] = 1000.
 -------------------------------------------------------------------------------
 -- This file is part of 'axi-soc-ultra-plus-core'.
 -- It is subject to the license terms in the LICENSE.txt file found in the

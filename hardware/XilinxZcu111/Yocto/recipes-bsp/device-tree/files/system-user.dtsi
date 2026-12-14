@@ -25,7 +25,7 @@
 			eeprom: eeprom@54 {
 				#address-cells = <1>;
 				#size-cells = <1>;
-				compatible = "atmel,24c128";
+				compatible = "atmel,24c08";
 				reg = <0x54>;
 				mac_address: mac-address@20 {
 					reg = <0x20 6>;
@@ -33,7 +33,7 @@
 			};
 		};
 		i2c_si570_mgt: i2c@3 {
-			si570_2: clock-generator@5d { /* USER MGT SI570 - u48 */
+			si570_2: clock-generator@5d { /* USER MGT SI570 - u49 */
 				clock-frequency = <156250000>;
 			};
 		};

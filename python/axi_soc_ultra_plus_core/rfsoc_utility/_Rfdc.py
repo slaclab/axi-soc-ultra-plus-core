@@ -429,6 +429,7 @@ class Rfdc(pr.Device):
                 0x3 : "True",
             },
             hidden       = True,
+            groups       = ['NoConfig'], # WO: the unread shadow (0) would disable the FIFO on LoadConfig
         ))
 
         self.add(rfsoc_utility.ConfigVariable(
@@ -442,6 +443,7 @@ class Rfdc(pr.Device):
                 0x3 : "True",
             },
             hidden       = True,
+            groups       = ['NoConfig'], # WO: the unread shadow (0) would disable the FIFO on LoadConfig
         ))
 
         if gen3:
@@ -459,6 +461,7 @@ class Rfdc(pr.Device):
                     0x3 : "True",
                 },
                 hidden       = True,
+                groups       = ['NoConfig'], # WO: the unread shadow (0) would disable the FIFO on LoadConfig
             ))
 
             #######################################################################################
@@ -475,6 +478,7 @@ class Rfdc(pr.Device):
                     0x3 : "True",
                 },
                 hidden       = True,
+                groups       = ['NoConfig'], # WO: the unread shadow (0) would disable the FIFO on LoadConfig
             ))
 
         #######################################################################################

@@ -660,7 +660,7 @@ class RfdcBlock(pr.Device):
         # Read only on an ADC block, so only the DAC variable is tracked
         self.add((pr.RemoteVariable if isAdc else ConfigVariable)(
             name         = 'FabWrVldWords',
-            description  = 'This API function sets the write fabric data rate for the requested RF-DAC by writing to the corresponding register',
+            description  = 'Write PL data rate (valid words per cycle) of the requested RF-ADC (read-only)' if isAdc else 'This API function sets the write fabric data rate for the requested RF-DAC by writing to the corresponding register',
             offset       = 0x078,
             bitSize      = 32,
             mode         = 'RO' if isAdc else 'RW',
@@ -690,7 +690,7 @@ class RfdcBlock(pr.Device):
         # Read only on a DAC block, so only the ADC variable is tracked
         self.add((ConfigVariable if isAdc else pr.RemoteVariable)(
             name         = 'FabRdVldWords',
-            description  = 'This API function sets the read PL data rate for the requested RF-ADC by writing to the corresponding register',
+            description  = 'This API function sets the read PL data rate for the requested RF-ADC by writing to the corresponding register' if isAdc else 'Read PL data rate (valid words per cycle) of the requested RF-DAC (read-only)',
             offset       = 0x080,
             bitSize      = 32,
             mode         = 'RW' if isAdc else 'RO',
@@ -725,6 +725,7 @@ class RfdcBlock(pr.Device):
                     bitSize      = 3,
                     mode         = 'WO',
                     enum         = enumUpdateThreshold,
+                    groups       = ['NoConfig'], # WO action: the unread shadow (0) is not a valid argument
                 ))
 
                 #######################################################################################
@@ -738,6 +739,7 @@ class RfdcBlock(pr.Device):
                     bitOffset    = 0,
                     mode         = 'WO',
                     enum         = enumUpdateThreshold,
+                    groups       = ['NoConfig'], # WO with no read: the unread shadow (0) is not a valid argument
                 ))
 
                 self.add(ConfigVariable(
@@ -752,6 +754,7 @@ class RfdcBlock(pr.Device):
                         0x1 : "XRFDC_THRESHOLD_CLRMD_MANUAL_CLR", #define XRFDC_THRESHOLD_CLRMD_MANUAL_CLR 0x1U
                         0x2 : "XRFDC_THRESHOLD_CLRMD_AUTO_CLR",   #define XRFDC_THRESHOLD_CLRMD_AUTO_CLR 0x2U
                     },
+                    groups       = ['NoConfig'], # WO with no read: the unread shadow (0) is not a valid argument
                 ))
 
                 #######################################################################################
@@ -931,6 +934,7 @@ class RfdcBlock(pr.Device):
                             2 : "XRFDC_CAL_BLOCK_GCB",  #define XRFDC_CAL_BLOCK_GCB  2
                             3 : "XRFDC_CAL_BLOCK_TSCB", #define XRFDC_CAL_BLOCK_TSCB 3
                         },
+                        groups       = ['NoConfig'], # WO action: the unread shadow (0) is not a valid argument
                     ))
 
                     ###############################################################################
