@@ -416,6 +416,32 @@ then
 fi
 
 ##############################################################################
+# Re-sync the -l/-d/-t/-r/-s DMA settings on every run
+##############################################################################
+
+# The DMA settings are only appended to local.conf on a fresh/-c configure, so
+# without this a plain re-run would silently ignore new -l/-d/-t/-r/-s values
+# and rebuild with the ones the project was originally configured with. Unlike
+# -m these options are required on every invocation, so always rewrite them.
+# The match tolerates extra spaces before '=' (DMA_NUM_DEST is written with two).
+localConf="$proj_dir/build/conf/local.conf"
+for kv in "DMA_NUM_LANES=${numLane}" "DMA_NUM_DEST=${numDest}" \
+          "DMA_TX_BUFF_COUNT=${dmaTxBuffCount}" "DMA_RX_BUFF_COUNT=${dmaRxBuffCount}" \
+          "DMA_BUFF_SIZE=${dmaBuffSize}"
+do
+   key=${kv%%=*}
+   val=${kv#*=}
+   if grep -q "^${key} *= " "$localConf"
+   then
+      oldVal=$(sed -n "s|^${key} *= *\"\(.*\)\".*|\1|p" "$localConf" | tail -1)
+      [ "$oldVal" = "$val" ] || echo "Updating ${key} in local.conf: \"${oldVal}\" -> \"${val}\""
+      sed -i "s|^${key} *= .*|${key} = \"${val}\"|" "$localConf"
+   else
+      echo "${key} = \"${val}\"" >> "$localConf"
+   fi
+done
+
+##############################################################################
 # Activate the environment instead of building, if -e was requested
 ##############################################################################
 
