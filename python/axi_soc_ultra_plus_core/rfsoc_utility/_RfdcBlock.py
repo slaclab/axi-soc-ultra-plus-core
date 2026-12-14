@@ -660,7 +660,7 @@ class RfdcBlock(pr.Device):
         # Read only on an ADC block, so only the DAC variable is tracked
         self.add((pr.RemoteVariable if isAdc else ConfigVariable)(
             name         = 'FabWrVldWords',
-            description  = 'This API function sets the write fabric data rate for the requested RF-DAC by writing to the corresponding register',
+            description  = 'Write PL data rate (valid words per cycle) of the requested RF-ADC (read-only)' if isAdc else 'This API function sets the write fabric data rate for the requested RF-DAC by writing to the corresponding register',
             offset       = 0x078,
             bitSize      = 32,
             mode         = 'RO' if isAdc else 'RW',
@@ -690,7 +690,7 @@ class RfdcBlock(pr.Device):
         # Read only on a DAC block, so only the ADC variable is tracked
         self.add((ConfigVariable if isAdc else pr.RemoteVariable)(
             name         = 'FabRdVldWords',
-            description  = 'This API function sets the read PL data rate for the requested RF-ADC by writing to the corresponding register',
+            description  = 'This API function sets the read PL data rate for the requested RF-ADC by writing to the corresponding register' if isAdc else 'Read PL data rate (valid words per cycle) of the requested RF-DAC (read-only)',
             offset       = 0x080,
             bitSize      = 32,
             mode         = 'RW' if isAdc else 'RO',
@@ -700,11 +700,11 @@ class RfdcBlock(pr.Device):
         if gen3 and isAdc:
             #######################################################################################
             # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_SetFabRdVldWordsObs-Gen-3/DFE
-            # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_GetFabWrVldWordsObs-Gen-3/DFE
+            # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_GetFabRdVldWordsObs-Gen-3/DFE
             #######################################################################################
             self.add(ConfigVariable(
                 name         = 'FabRdVldWordsObs',
-                description  = 'Write PL data rate for the observation channel of the requested RF-ADCis returned back to the caller.',
+                description  = 'Read PL data rate (valid words) for the observation channel of the requested RF-ADC.',
                 offset       = 0x084,
                 bitSize      = 32,
                 mode         = 'RW',
@@ -725,6 +725,7 @@ class RfdcBlock(pr.Device):
                     bitSize      = 3,
                     mode         = 'WO',
                     enum         = enumUpdateThreshold,
+                    groups       = ['NoConfig'], # WO action: the unread shadow (0) is not a valid argument
                 ))
 
                 #######################################################################################
@@ -738,6 +739,7 @@ class RfdcBlock(pr.Device):
                     bitOffset    = 0,
                     mode         = 'WO',
                     enum         = enumUpdateThreshold,
+                    groups       = ['NoConfig'], # WO with no read: the unread shadow (0) is not a valid argument
                 ))
 
                 self.add(ConfigVariable(
@@ -752,6 +754,7 @@ class RfdcBlock(pr.Device):
                         0x1 : "XRFDC_THRESHOLD_CLRMD_MANUAL_CLR", #define XRFDC_THRESHOLD_CLRMD_MANUAL_CLR 0x1U
                         0x2 : "XRFDC_THRESHOLD_CLRMD_AUTO_CLR",   #define XRFDC_THRESHOLD_CLRMD_AUTO_CLR 0x2U
                     },
+                    groups       = ['NoConfig'], # WO with no read: the unread shadow (0) is not a valid argument
                 ))
 
                 #######################################################################################
@@ -856,6 +859,7 @@ class RfdcBlock(pr.Device):
                 mode         = 'WO',
                 units        = 'μA',
                 disp         = '{:d}',
+                groups       = ['NoConfig'], # WO with a range: the unread shadow (0) is not a valid value to save
             ))
 
 
@@ -904,7 +908,7 @@ class RfdcBlock(pr.Device):
                     ###############################################################################
                     self.add(ConfigVariable(
                         name         = 'CalibrationMode',
-                        description  = 'Method to execute the RFSoC PS rfdc-CalibrationMode executable remotely',
+                        description  = 'RF-ADC calibration mode (XRFdc_SetCalibrationMode / XRFdc_GetCalibrationMode).',
                         offset       = 0x0C4,
                         bitSize      = 2,
                         mode         = 'RW',
@@ -930,6 +934,7 @@ class RfdcBlock(pr.Device):
                             2 : "XRFDC_CAL_BLOCK_GCB",  #define XRFDC_CAL_BLOCK_GCB  2
                             3 : "XRFDC_CAL_BLOCK_TSCB", #define XRFDC_CAL_BLOCK_TSCB 3
                         },
+                        groups       = ['NoConfig'], # WO action: the unread shadow (0) is not a valid argument
                     ))
 
                     ###############################################################################
@@ -944,7 +949,7 @@ class RfdcBlock(pr.Device):
                             offset       = 0x0D0,
                             bitSize      = 32,
                             mode         = 'RW',
-                            number       = 8,
+                            number       = 4,
                             stride       = 4)
 
                     self.addNodes(ConfigVariable,
@@ -953,7 +958,7 @@ class RfdcBlock(pr.Device):
                         offset       = 0x0F0,
                         bitSize      = 32,
                         mode         = 'RW',
-                        number       = 8,
+                        number       = 4,
                         stride       = 4)
 
                     self.addNodes(ConfigVariable,
@@ -962,7 +967,7 @@ class RfdcBlock(pr.Device):
                         offset       = 0x110,
                         bitSize      = 32,
                         mode         = 'RW',
-                        number       = 8,
+                        number       = 4,
                         stride       = 4)
 
                     self.addNodes(ConfigVariable,

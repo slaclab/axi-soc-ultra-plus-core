@@ -12,18 +12,19 @@
 ## Programs the on-board NAND boot memory over JTAG using Xilinx
 ## 'program_flash', taking the .linux.tar.gz produced by BuildYoctoProject.sh
 ## as its input instead of a Yocto build directory. The tarball is extracted to
-## a scratch directory and BOOT.BIN, boot.scr and image.ub are written to their
-## respective partition offsets.
+## a scratch directory and BOOT.BIN is written at offset 0 (with -a, boot.scr
+## and image.ub are also written at their partition offsets).
 ##
-## This is the NAND counterpart of program_qspi_flash.sh. The two differ only in
-## the -flash_type default and in the image.ub offset, which is 0x4180000 on
-## NAND versus 0x4000000 on QSPI.
+## This is the NAND counterpart of program_qspi_flash.sh. It differs in the
+## -flash_type default and in the image.ub offset (0x4180000 on NAND versus
+## 0x4000000 on QSPI), and it has no -d option and no bundled-FSBL fallback.
 ##
 ## The board must be powered on and cabled for JTAG. The device is put into
 ## JTAG boot mode automatically before flashing (-J skips that), but the board
-## is left in JTAG boot mode afterwards, so set the flash boot mode and
-## power-cycle to boot what was just written. See docs/how-to/nand_flash.rst
-## and "Change Boot Mode via XSCT" for the surrounding procedure.
+## is left in JTAG boot mode afterwards. To boot what was just written,
+## power-cycle if the M[3:0] straps already select the flash, or write the
+## flash boot mode and 'rst -system' to switch without a power-cycle (not
+## both). See docs/how-to/nand_flash.rst and "Change Boot Mode via XSCT".
 ##############################################################################
 
 set -euo pipefail

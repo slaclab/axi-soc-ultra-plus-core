@@ -21,8 +21,6 @@ import rogue.interfaces.memory as rim
 import pyrogue as pr
 import axi_soc_ultra_plus_core.rfsoc_utility as rfsoc_utility
 
-rogue.Version.minVersion('6.15.0')
-
 class Rfdc(pr.Device):
 
     # Transaction timeout floor for this device and everything below it. The longest
@@ -431,6 +429,7 @@ class Rfdc(pr.Device):
                 0x3 : "True",
             },
             hidden       = True,
+            groups       = ['NoConfig'], # WO: the unread shadow (0) would disable the FIFO on LoadConfig
         ))
 
         self.add(rfsoc_utility.ConfigVariable(
@@ -444,6 +443,7 @@ class Rfdc(pr.Device):
                 0x3 : "True",
             },
             hidden       = True,
+            groups       = ['NoConfig'], # WO: the unread shadow (0) would disable the FIFO on LoadConfig
         ))
 
         if gen3:
@@ -461,6 +461,7 @@ class Rfdc(pr.Device):
                     0x3 : "True",
                 },
                 hidden       = True,
+                groups       = ['NoConfig'], # WO: the unread shadow (0) would disable the FIFO on LoadConfig
             ))
 
             #######################################################################################
@@ -477,6 +478,7 @@ class Rfdc(pr.Device):
                     0x3 : "True",
                 },
                 hidden       = True,
+                groups       = ['NoConfig'], # WO: the unread shadow (0) would disable the FIFO on LoadConfig
             ))
 
         #######################################################################################
@@ -952,7 +954,7 @@ class Rfdc(pr.Device):
             bitSize      = 1,
             mode         = 'RW',
             enum         = {
-                0 : "METAL_LOG_ERROR",
+                0 : "METAL_LOG_INFO",
                 1 : "METAL_LOG_DEBUG",
             },
             hidden       = True,
@@ -1839,7 +1841,9 @@ class Rfdc(pr.Device):
     def _mtsPrecheck(self, isAdc):
         kind = 'Adc' if isAdc else 'Dac'
         # Same refusal as _runSequence: with the Rfdc device not enabled every tile device
-        # reads 'parent', and the per-tile lines below would point at the tiles instead
+        # reads 'parent', and the per-tile lines below would point at the tiles instead.
+        # This only acts on a direct call of _mtsSyncSequence: through the SyncAdcTiles
+        # and SyncDacTiles commands PyRogue returns before the command function runs
         if self.enable.value() is not True:
             raise RuntimeError(f'{self.Mts.path}.Sync{kind}Tiles refused: {self.path} is not enabled, so no tile would be synchronized')
         mask = int(getattr(self.Mts, f'{kind}Tiles').get(read=True))
@@ -1908,12 +1912,11 @@ class Rfdc(pr.Device):
     def _globalRestartCmd(self, cmd, isAdc):
         with self._seqLock:
             tiles = self._enabledAdcTiles() if isAdc else self._enabledDacTiles()
-            tileDevs = self.AdcTile if isAdc else self.DacTile
             for i in tiles:
-                tileDevs[i]._reseedResetSeq()
+                self._tileDev(isAdc, i)._reseedResetSeq()
             self._runWithCleanup(
                 lambda: self._writeCommandWord(cmd, 1),
-                lambda: [tileDevs[i]._refreshResetRecord() for i in tiles],
+                lambda: [self._tileDev(isAdc, i)._refreshResetRecord() for i in tiles],
                 f'ResetRecord refresh of the {"ADC" if isAdc else "DAC"} tiles')
 
     #######################################################################################
@@ -1939,12 +1942,11 @@ class Rfdc(pr.Device):
         word = self._customStartUpWord(cmd, startState, endState)
         with self._seqLock:
             tiles = self._enabledAdcTiles() if isAdc else self._enabledDacTiles()
-            tileDevs = self.AdcTile if isAdc else self.DacTile
             for i in tiles:
-                tileDevs[i]._reseedResetSeq()
+                self._tileDev(isAdc, i)._reseedResetSeq()
             self._runWithCleanup(
                 lambda: self._writeCommandWord(cmd, word),
-                lambda: [tileDevs[i]._refreshResetRecord() for i in tiles],
+                lambda: [self._tileDev(isAdc, i)._refreshResetRecord() for i in tiles],
                 f'ResetRecord refresh of the {"ADC" if isAdc else "DAC"} tiles')
 
     # Read-only refresh of the enable chain of every enabled tile, so a block or mixer

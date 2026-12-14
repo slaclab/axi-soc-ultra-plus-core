@@ -1,15 +1,20 @@
+import rogue
+rogue.Version.minVersion('6.14.0')
+
 from axi_soc_ultra_plus_core._AxiVersion     import *
 from axi_soc_ultra_plus_core._SysMonLvAuxDet import *
 from axi_soc_ultra_plus_core._AxiSocCore     import *
 from axi_soc_ultra_plus_core._PsAms          import *
 
 import click
+import socket
 import subprocess
 
 def connectionTest(ip):
     try:
         subprocess.check_output(["ping", "-c", "1", ip])
-        portStatus = subprocess.getoutput(f'netstat -t | grep {ip}:9000 | grep ESTABLISHED')
+        addr = socket.gethostbyname(ip)
+        portStatus = subprocess.getoutput(f'netstat -tn 2>/dev/null | grep -F " {addr}:9000 " | grep ESTABLISHED')
         if portStatus != '':
             errMsg = f"""
                 {portStatus}

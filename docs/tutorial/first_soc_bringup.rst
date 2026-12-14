@@ -15,7 +15,7 @@ schema ``<TargetName>-<PRJ_VERSION>-<YYYYMMDDHHMMSS>-<user>-<git-short-SHA>``. T
 
    This walkthrough was authored against:
 
-   - **Vivado:** ``v2025.2`` (64-bit)
+   - **Vivado:** ``v2026.1`` (64-bit)
    - **OS:** Ubuntu 22.04 LTS (x86_64)
    - **Firmware version:** ``v4.1.0.0`` (``PRJ_VERSION = 0x04010000``)
    - **Target FPGA part:** ``xczu48dr-ffvg1517-2-e``
@@ -70,7 +70,7 @@ Vivado installation instead.
 
 **Rogue / PyRogue environment (software)**
 
-Activate the ``rogue_v6.15.0`` conda environment:
+Activate the Rogue conda environment (``rogue_v6.17.0`` in the current example repository):
 
 .. code-block:: bash
 
@@ -85,17 +85,17 @@ are on ``PATH`` before it starts:
 
 .. code-block:: text
 
-   bash  curl  chrpath  diffstat  git  gzip  lz4c  mkimage
+   bash  curl  chrpath  diffstat  dtc  git  gzip  lz4c  mkimage
 
 On Ubuntu 22.04 these can be installed with:
 
 .. code-block:: bash
 
-   sudo apt-get install -y bash curl chrpath diffstat git gzip liblz4-tool u-boot-tools
+   sudo apt-get install -y bash curl chrpath device-tree-compiler diffstat git gzip liblz4-tool u-boot-tools
 
 .. note::
 
-   If all eight tools are already present on the host, the script's host check passes and
+   If all nine tools are already present on the host, the script's host check passes and
    the bare-metal Yocto path documented below can be used without Docker; BitBake's own
    sanity check reports any other missing Yocto host dependency when the build starts.
    If any are absent, install them or use the Docker path.
@@ -143,7 +143,7 @@ Verified example (RFSoC 4x2):
    cd firmware/targets/SimpleRfSoc4x2Example/
    make
 
-**Approximate timing:** ~17 min on a typical Linux build host with Vivado 2025.2.
+**Approximate timing:** ~17 min on a typical Linux build host.
 
 After a successful build, the ``.bit`` and ``.xsa`` artifacts are written to:
 
@@ -332,7 +332,7 @@ its FAT32 boot partition on ``/dev/sdd1``:
    sudo cp firmware/build/YoctoProjects/<your-target-dir>/linux/BOOT.BIN   boot/
    sudo cp firmware/build/YoctoProjects/<your-target-dir>/linux/image.ub   boot/
    sudo cp firmware/build/YoctoProjects/<your-target-dir>/linux/boot.scr   boot/
-   sudo sync boot/
+   sudo sync -f boot/
    sudo umount boot
 
 Boot

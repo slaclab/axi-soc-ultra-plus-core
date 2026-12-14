@@ -56,11 +56,11 @@ Troubleshooting
 
 - **Connection refused:** verify the board is booted and the IP is
   correct.  Run ``ping <board-ip>`` before launching.
-- **Rogue version error at startup:** ``rfsoc_utility`` requires Rogue
-  6.15.0 or later; importing it with an older Rogue raises
+- **Rogue version error at startup:** ``axi_soc_ultra_plus_core`` requires
+  Rogue 6.14.0 or later; importing it with an older Rogue raises
   ``rogue.GeneralError`` with
   ``Installed rogue is less than minimum version``.  Update your conda
-  environment to Rogue 6.15.0 or later.
+  environment to Rogue 6.14.0 or later.
 - **Existing ZMQ server:** if a ``Root`` is already running on the
   same host, use ``scripts/launch_gui.py --serverList localhost:9099``
   (the default) to attach to it instead of constructing a new one.

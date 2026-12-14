@@ -151,7 +151,7 @@ can decline to run `netboot` at all. (The BitBake variable is still named
 | `fallback`           | `run netboot; run sdboot`    | on TFTP failure, boots the on-SD `image.ub` |
 | `tftp-only`          | `run netboot; echo TFTP-only build: not falling back to SD` | on TFTP failure, prints the message and halts at `ZynqMP>` |
 
-`sd-only` exists because the netboot path is expensive when it cannot succeed: see §5 for the
+`sd-only` exists because the netboot path is expensive when it cannot succeed: see §6 for the
 measured ~85-110 s of TFTP timeouts a `fallback` board pays on every boot on a network with a
 reachable DHCP server and no reachable TFTP server. Its leading `echo` is deliberate, not
 decoration: a bare `run sdboot` would be textually identical to the stock upstream
@@ -232,7 +232,7 @@ raw `mmc write`** (SD-corruption/brick risk).
 **Working remote SD-reflash path = the Linux kernel VFAT driver (`cp`):**
 ```
 # On the running board (root over serial); host serves the target files via TFTP on 10.0.0.1
-mount | grep mmcblk0p1                 # /dev/mmcblk0p1 on /boot type vfat  (rootfs is on mmcblk0p2)
+mount | grep mmcblk0p1                 # /dev/mmcblk0p1 on /boot type vfat  (mmcblk0p2, label 'root', is the ext4 /app partition; the rootfs is the initramfs in image.ub)
 cd /tmp
 tftp -g -r BOOT.BIN -l /tmp/BOOT.BIN 10.0.0.1
 md5sum /tmp/BOOT.BIN                   # verify against the built artifact BEFORE writing
@@ -397,7 +397,7 @@ if test -n "${ipaddr}"; then true; else if test -n "${netboot_alt_eth}"; then ru
 - **PXE-first multiplies every TFTP-failure timeout by the probe count (~85-110 s).** This is
   a behavioral change the PXE-first hook introduces relative to Section 5's pre-PXE figures,
   and it matters wherever a bounded fallback time does. `pxe get` walks **13** config names
-  (MAC → 9 IP-hex prefixes → 3 `default-*` variants → `default`), and the in-`netboot`
+  (MAC → 8 IP-hex prefixes → 3 `default-*` variants → `default`), and the in-`netboot`
   `tftpboot image.ub` adds a 14th attempt. Whether an attempt is cheap or expensive depends
   only on whether the server *answers*:
 
@@ -448,9 +448,9 @@ fetches the bitstream over TFTP and `fpga load`s it before booting the kernel, b
   frozen at the baked-in PL until QSPI is reflashed.
 - **Runtime reload**: on an SD boot, `startup-app-init` mounts the SD FAT at `/boot` and runs
   `fpgautil -b /boot/system.bit` (the "2nd stage" load). No SD ⇒ no `/boot` ⇒ this is skipped.
-- The `tftp-only` `fpga load` **re-programs the PL over** the FSBL bitstream. Halt-on-failure
-  (below) means the net kernel never boots over the FSBL/stale PL, so there is intentionally
-  **no reliance on the BOOT.BIN bitstream as a fallback**.
+- A current `tftp-only` `BOOT.BIN` carries **no bitstream** (`BuildYoctoProject.sh` sets
+  `BIF_BITSTREAM_ATTR = ""`), so the `fpga load` is the only thing that programs the PL.
+  Halt-on-failure (below) means the net kernel never boots over an unprogrammed PL.
 
 ### Mechanism (mode-gated, in the shared U-Boot env)
 `platform-top.h` defines two helper env vars; the `u-boot-xlnx_%.bbappend` substitutes
@@ -513,7 +513,7 @@ netboot     = if test -n "${ipaddr}"; then true; else if test -n "${netboot_alt_
 
 ### Host staging
 `provision_tftp_host.sh -B` stages `linux/system.bit` unconverted as `/tftpboot/system.bit`
-(no bootgen, no Vitis environment), which is the name `loadpl_net` probes first. `-F bin`
+(no bootgen, no Vitis environment); `loadpl_net` tries `.bit` first at each level. `-F bin`
 converts to a raw `.bin` instead (`bootgen -arch zynqmp -image <bif> -process_bitstream bin`;
 needs Vitis/Vivado `bootgen` on `PATH`) and stages `/tftpboot/system.bin`. `-M <mac>`
 (repeatable) adds per-MAC copies of whichever format is selected. Idempotent (`cmp`-guarded)
@@ -528,8 +528,8 @@ outranks the generic one.
 Before the DMA `insmod`s, it checks `/sys/class/fpga_manager/fpga0/state`; if not `operating`
 it prints `ERROR: PL not programmed …` and skips the driver load (clear message instead of
 cryptic DMA failures). NOTE: the **primary** guard is the U-Boot `&&`-chain halt; this state
-check can read `operating` from the FSBL bitstream even if `fpga load` failed, so it is a
-secondary backstop, not the mode guard.
+check is a secondary backstop, not the mode guard. A current `tftp-only` `BOOT.BIN` carries no
+bitstream, so there is no FSBL-programmed PL for the check to mistake for a loaded one.
 
 ### Hardware validation, Stage A (SD-simulated diskless), all PASS on the RFSoC 4x2
 Method: reflash the SD `BOOT.BIN` in place with the tftp-only build (Linux VFAT `cp`), rename
@@ -562,10 +562,11 @@ live: `ethaddr=fc:c2:3d:5a:9a:08` → `macfn=fc-c2-3d-5a-9a-08`) and request the
 dash form; `provision_tftp_host.sh -M` stores the dash form to match. The constraint is about
 the colon, not the name; it applies equally to `system.bit.<mac>` and `system.bin.<mac>`.
 
-Note: `fpga0/state` read `operating` here even in the disabled-SD case, because the tftp-only
-`BOOT.BIN` still carries an FSBL bitstream that programs the PL before U-Boot runs, so the
-state check cannot by itself prove the `fpga load` ran. The decisive proof is the `&&`-chain
-halt (a failed `fpga load` would have halted before Linux) plus `FPGA_RC=0` at the prompt.
+Note: `fpga0/state` read `operating` here even in the disabled-SD case, because on that build,
+from before `BIF_BITSTREAM_ATTR` was gated, the tftp-only `BOOT.BIN` still carried an FSBL
+bitstream that programmed the PL before U-Boot ran, so the state check could not by itself
+prove the `fpga load` ran. The decisive proof is the `&&`-chain halt (a failed `fpga load`
+would have halted before Linux) plus `FPGA_RC=0` at the prompt.
 
 The literal no-SD QSPI diskless boot (Stage B) is deferred by decision and was not run.
 

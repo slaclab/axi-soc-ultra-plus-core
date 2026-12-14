@@ -156,8 +156,10 @@ left out of the wait and listed in ``_lastGate['skipped']``, so the sequence doe
 the full timeout on it. A device that is disabled by its enable dependency (the
 ``CheckAdcTileEnabled`` or ``CheckDacTileEnabled`` read not yet processed) stays in the
 wait and misses the gate, since that stale enable is exactly what the wait must not
-trust. A sequence on a disabled ``Rfdc`` device is refused before any restart, as is an
-MTS sync.
+trust. On a disabled ``Rfdc`` device, ``Rfdc.Init()`` is refused before any restart. The
+reset, ``StartUp``, ``ApplyConfig``, ``PllConfigUpdate`` and MTS sync commands return
+without doing anything and without an error, because PyRogue skips the commands of a
+disabled device.
 
 Knocked tiles
 -------------
@@ -178,8 +180,10 @@ What gets written back
 
 **What counts as written.** A ``ConfigVariable`` (the ``RemoteVariable`` subclass used
 for every re-applied setting) records its value when an operator ``set()``, a GUI edit
-or ``LoadConfig`` writes it. The value is recorded only when the write is confirmed,
-on an enabled device, with ``IgnoreMetalError`` off:
+or ``LoadConfig`` writes it. An operator ``set()`` or GUI edit is recorded only when its
+write is confirmed, on an enabled device, with ``IgnoreMetalError`` off. A ``LoadConfig``
+value is set without a write and written in bulk afterwards, so it is recorded as soon
+as PyRogue accepts it, even if that bulk write is then refused:
 
 - An unconfirmed write (``wait=False``, or any write under ``IgnoreMetalError``) drops
   the earlier record, because the hardware may now hold a value that was never

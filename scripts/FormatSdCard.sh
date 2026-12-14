@@ -35,8 +35,8 @@
 ##
 ## Run this as a NORMAL USER, and do not run it with sudo. Only the steps that
 ## actually need root are individually sudo'd, and the sudo timestamp is
-## refreshed up front so the password prompt appears before the confirmation
-## rather than in the middle of the run.
+## refreshed right after the confirmation, so the password prompt appears
+## before any work starts rather than in the middle of the run.
 ##############################################################################
 
 set -euo pipefail
@@ -226,7 +226,9 @@ echo "Formatting ${part}1 as FAT32 (label 'boot')"
 sudo mkfs.vfat -F 32 -n boot "${part}1"
 
 echo "Formatting ${part}2 as ext4 (label 'root')"
-sudo mkfs.ext4 -q -L root "${part}2"
+# -F because neither wipefs on the whole disk nor sfdisk clears an ext4 left in
+# p2 by an earlier run, and on a terminal mke2fs would stop to ask about it
+sudo mkfs.ext4 -q -F -L root "${part}2"
 
 ##############################################################################
 # Load the boot images onto the boot partition.
@@ -243,7 +245,7 @@ sudo tar xfo "$archive_file" --strip-components=1 --directory="$mount_dir"
 # umount below flushes on its own, but syncing here surfaces a late write error
 # (a too-small -b draining into ENOSPC, say) as its own attributable failure
 # rather than as something emerging from umount while cleanup unwinds
-sudo sync "$mount_dir/"
+sudo sync -f "$mount_dir/"
 
 echo "Contents of ${part}1:"
 ls -la "$mount_dir" | tail -n +2

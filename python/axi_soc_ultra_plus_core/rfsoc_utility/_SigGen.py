@@ -56,7 +56,7 @@ class SigGen(pr.Device):
 
         self.add(pr.RemoteVariable(
             name         = 'DAC_BIT_WIDTH_C',
-            description  = 'Number of DAC samples per clock cycle',
+            description  = 'Bit width of each DAC sample',
             offset       = 0x00,
             bitSize      = 8,
             bitOffset    = 24,

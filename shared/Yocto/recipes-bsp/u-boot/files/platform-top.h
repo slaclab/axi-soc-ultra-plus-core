@@ -14,7 +14,7 @@
 	/* Prefer a preset static IP over DHCP when one is configured. */ \
 	/* && short-circuits so a dhcp or tftp failure each bail out at their own */ \
 	/* independent, hardcoded lwIP timeout (~6.2s measured for TFTP-fail; DHCP-fail unmeasured, */ \
-	/* see Common Pitfalls Pitfall 4) rather than summing both stages' timeouts. */ \
+	/* see scripts/NETBOOT_BRINGUP_NOTES.md sections 5 and 6) rather than summing both stages' timeouts. */ \
 	/* Bitstream fetch+program, run by netboot only in the tftp-only (diskless) */ \
 	/* build. 'setexpr gsub' rewrites ${ethaddr}'s colons to dashes into ${macfn} */ \
 	/* (${netboot_mac} instead when it is set: netdhcp_alt sets it to the MAC of the */ \

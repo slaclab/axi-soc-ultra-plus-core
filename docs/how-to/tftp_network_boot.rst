@@ -190,7 +190,8 @@ Steps
       scripts/provision_tftp_host.sh -b RealDigitalRfSoC4x2 -B -M fc:c2:3d:5a:9a:08
 
    ``-B`` copies ``linux/system.bit`` across unconverted. That needs no
-   Vitis environment, and it is the first name ``loadpl_net`` probes.
+   Vitis environment, and ``.bit`` is the format ``loadpl_net`` tries first
+   at each level (per-MAC, then generic).
    Use ``-F bin`` instead to convert with ``bootgen``
    (``bootgen -arch zynqmp -image <bif> -process_bitstream bin``); that
    requires sourcing your Vitis/Vivado ``settings64.sh`` first to put
@@ -406,9 +407,11 @@ Steps
 
       ``saveenv`` costs more than it looks.  The stored environment takes
       precedence over the one compiled into ``BOOT.BIN`` permanently, and
-      reflashing ``BOOT.BIN`` does **not** update it, because U-Boot keeps
-      the environment in a separate QSPI sector at ``0x1E00000`` that the
-      flash scripts never write.  A later build with a changed ``bootcmd``,
+      reflashing a ``tftp-only`` ``BOOT.BIN`` does **not** update it,
+      because U-Boot keeps the environment in a separate QSPI sector at
+      ``0x1E00000`` that the under-2 MB ``BOOT.BIN`` never reaches (a
+      bitstream-carrying ``BOOT.BIN`` overwrites it instead; see
+      :doc:`qspi_flash`).  A later build with a changed ``bootcmd``,
       ``netboot``, or ``loadpl_net`` is then silently ignored: the board
       keeps booting the old way after an apparently successful reflash.
       Prefer leaving addressing volatile.  To undo a ``saveenv``, erase the

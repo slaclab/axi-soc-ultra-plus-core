@@ -80,14 +80,17 @@ function cleanup {
     fi
     # A half-built image cannot boot, and leaving it in place would trip the
     # 'already exists' check on the next attempt and force a manual rm. Only
-    # ever set once this run created the file itself, so this cannot discard
-    # anything pre-existing.
+    # ever set just before this run creates the file, after that check has
+    # found the path free, so this cannot discard anything pre-existing.
     if [ "$status" -ne 0 ] && [ -n "$img_created" ]; then
         echo "Discarding incomplete image $img_created" >&2
         rm -f "$img_created"
     fi
 }
 trap cleanup EXIT
+# An interrupt would otherwise reach the EXIT trap with status 0 and keep the
+# partial image
+trap 'exit 130' INT TERM
 
 while getopts s:b:H flag
 do
@@ -140,8 +143,8 @@ echo "Preparing image file of $size_mb MiB ($boot_size_mb MiB of which is the bo
 # Prepare empty image file
 size=$((size_mb * 1024 * 1024))  # in bytes
 count=$((size / bs))
-dd if=/dev/zero of="$img" bs=$bs count=$count
 img_created=$img
+dd if=/dev/zero of="$img" bs=$bs count=$count
 
 # Partition the file
 if [ "$boot_size_mb" -lt "$size_mb" ]
@@ -190,7 +193,7 @@ sudo tar xfo "$archive_file" --directory="$img_boot_mount"/.
 sudo mv "$img_boot_mount"/linux/* "$img_boot_mount"/.
 sudo rm -r "$img_boot_mount"/linux
 # Make sure changes are written
-sudo sync "$img_boot_mount"/
+sudo sync -f "$img_boot_mount"/
 
 echo "Cleaning up..."
 # Unmount the boot partition
