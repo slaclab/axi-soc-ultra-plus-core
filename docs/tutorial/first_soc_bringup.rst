@@ -332,7 +332,7 @@ its FAT32 boot partition on ``/dev/sdd1``:
    sudo cp firmware/build/YoctoProjects/<your-target-dir>/linux/BOOT.BIN   boot/
    sudo cp firmware/build/YoctoProjects/<your-target-dir>/linux/image.ub   boot/
    sudo cp firmware/build/YoctoProjects/<your-target-dir>/linux/boot.scr   boot/
-   sudo sync boot/
+   sudo sync -f boot/
    sudo umount boot
 
 Boot

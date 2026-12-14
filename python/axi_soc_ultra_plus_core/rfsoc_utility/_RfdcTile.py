@@ -385,6 +385,7 @@ class RfdcTile(pr.Device):
                 0x3 : "True",
             },
             hidden       = True,
+            groups       = ['NoConfig'], # WO: the unread shadow (0) would disable the FIFO on LoadConfig
         ))
 
         if gen3 and isAdc:
@@ -402,6 +403,7 @@ class RfdcTile(pr.Device):
                     0x3 : "True",
                 },
                 hidden       = True,
+                groups       = ['NoConfig'], # WO: the unread shadow (0) would disable the FIFO on LoadConfig
             ))
 
             #######################################################################################
@@ -418,6 +420,7 @@ class RfdcTile(pr.Device):
                     0x3 : "True",
                 },
                 hidden       = True,
+                groups       = ['NoConfig'], # WO: the unread shadow (0) would disable the FIFO on LoadConfig
             ))
 
         #######################################################################################

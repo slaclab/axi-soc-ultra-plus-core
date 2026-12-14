@@ -283,9 +283,10 @@ behave as follows:
   ``Rfdc`` words ``SetupFIFOAllAdc``, ``SetupFIFOAllDac``, ``SetupFIFOObsAllAdc`` and
   ``SetupFIFOBothAllAdc``, take ``False`` (0, disables) or ``True`` (3, enables). They are
   written back in the order they were written, the newest of a tile word and its
-  ``Rfdc`` twin winning. The old ``UNDEFINED`` label and the value 2 are gone from the
-  enum, so a saved configuration holding ``UNDEFINED`` no longer loads, while a raw
-  write of 2 still enables the FIFO.
+  ``Rfdc`` twin winning. They are not saved or loaded by ``SaveConfig`` /
+  ``LoadConfig``: an older file that still holds them (even with the old ``UNDEFINED``
+  label) loads with those entries skipped. The ``UNDEFINED`` label and the value 2 are
+  gone from the enum, while a raw write of 2 still enables the FIFO.
 - A ``Mixer.Freq`` or ``Mixer.PhaseOffset`` ``set()`` (or GUI edit) commits the mixer
   through ``UpdateEvent`` right after its write, so no separate commit is needed. Set
   the block's ``Mixer.AutoUpdate`` (default ``True``) to ``False`` to stage several
@@ -354,7 +355,9 @@ The platform package provides a PyDM-based GUI entry point:
 Its signature is ``runPyDM(serverList='localhost:9090', ui=None, title=None, sizeX=800,
 sizeY=1000, maxListExpand=5, maxListSize=100, numAdcCh=1, numDacCh=1)``: it connects to
 a running Rogue server through ``serverList`` and takes no ``root`` argument. Its default
-``ui`` is a ``pydmTop.py`` that the package does not ship, so pass ``ui`` explicitly.
+``ui`` is the shipped ``rfsoc_utility/gui/GuiTop.py`` display, which applies the
+``sizeX``, ``sizeY``, ``title``, ``numAdcCh`` and ``numDacCh`` macros; ``maxListExpand``
+and ``maxListSize`` are accepted but ignored by ``GuiTop``.
 
 The reference application's ``devGui.py`` does not use it. It constructs the ``Root`` in
 a ``with`` block (which starts it) and calls ``pyrogue.pydm.runPyDM()`` with
