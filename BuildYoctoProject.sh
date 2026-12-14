@@ -446,6 +446,17 @@ if [ -z "$deploy_dir" ] || [ ! -d "$deploy_dir" ]; then
   deploy_dir="$proj_dir/build/tmp/deploy/images/zynqmp-user"
 fi
 
+# Resolve the ramdisk that image.ub packs. A -i image target (it has an
+# IMGDEPLOYDIR) packs its own cpio.gz, named after IMAGE_LINK_NAME: most images
+# carry the ".rootfs" IMAGE_NAME_SUFFIX, while petalinux-image-minimal and the
+# initramfs images clear it. A non-image -i target keeps the default ramdisk.
+ramdisk_image=petalinux-image-minimal
+ramdisk_file=petalinux-image-minimal-zynqmp-user.cpio.gz
+if [ -n "$(bitbake-getvar -r "${image}" --value IMGDEPLOYDIR 2>/dev/null | tail -1)" ]; then
+  ramdisk_image=${image}
+  ramdisk_file="$(bitbake-getvar -r "${image}" --value IMAGE_LINK_NAME 2>/dev/null | tail -1).cpio.gz"
+fi
+
 # Check if we need to manual run xilinx-bootbin
 if [ ! -f "$deploy_dir/boot.bin" ]; then
     echo "boot.bin not found. Running bitbake xilinx-bootbin..."
@@ -507,6 +518,10 @@ if [ -f linux.bin.gz ]; then
 fi
 gzip -k linux.bin
 cp $axi_soc_ultra_plus_core/shared/Yocto/image.its .
+# image.its hardcodes the default image's ramdisk: point it at the one resolved above
+sed -i -e "s|description = \"petalinux-image-minimal\"|description = \"${ramdisk_image}\"|" \
+       -e "s|petalinux-image-minimal-zynqmp-user.cpio.gz|${ramdisk_file}|" image.its
+[ -f "${ramdisk_file}" ] || die "${ramdisk_file} not found in $deploy_dir"
 mkimage -f image.its $proj_dir/linux/image.ub  > /dev/null || die "mkimage failed to build image.ub"
 
 # Default file list
