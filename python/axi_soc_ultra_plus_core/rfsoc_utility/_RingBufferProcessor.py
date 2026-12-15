@@ -159,6 +159,7 @@ class RingBufferProcessor(pr.DataReceiver):
                     # Calculate the FFT
                     freq = np.fft.fft(waveformData)/float(len(waveformData))
                     freq = freq[range(len(waveformData)//2)]
+                    freq[1:] *= 2.0 # Single-sided spectrum: fold in the negative frequencies (not DC)
 
                     # Prevent warning message when for divide by zero encountered in log10
                     # Checking for inf later to fix this in the display
