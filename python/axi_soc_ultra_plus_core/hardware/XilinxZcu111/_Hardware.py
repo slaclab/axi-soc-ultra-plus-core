@@ -97,13 +97,13 @@ class Hardware(pr.Device):
             (0x0<<1),
         ]
 
-        # Check if same LMX configuration for both devices
+        # Check if same LMX configuration for all devices
         if len(lmxConfig) == 1:
             lmxCfg = [lmxConfig[0] for i in range(3)]
         else:
             lmxCfg = lmxConfig
 
-        # Configure the LMK for 4-wire SPI
+        # Load the LMK configuration from the CodeLoader HEX export
         self.Lmk.enable.set(True)
         self.Lmk.LoadCodeLoaderHexFile(lmkConfig)
         self.Lmk.enable.set(False)
