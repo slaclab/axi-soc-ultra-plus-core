@@ -48,7 +48,7 @@ class Hardware(pr.Device):
         self.add(nxp.Pca9555( # TCA6416A & PCA9555 have same register map
             name    = 'Tca6416a',
             offset  = 0x0000_0000,
-            enabled = False, # Do not access until after SPI bridge configured
+            enabled = False, # I2C0, not behind the SPI bridge: enabled only around the _start()/InitClock() accesses
         ))
 
         i2cToSpiStride = 0x0000_0200
