@@ -275,7 +275,7 @@ Once the Yocto build is complete, write the boot images to an SD card. Full inst
 covering both scripted approaches and by-hand partitioning, are on the
 :doc:`../how-to/sd_card_imaging` page.
 
-The four files that have to end up on the SD card FAT32 boot partition are:
+The files that have to end up on the SD card FAT32 boot partition are:
 
 .. code-block:: text
 
@@ -284,12 +284,15 @@ The four files that have to end up on the SD card FAT32 boot partition are:
    firmware/build/YoctoProjects/<your-target-dir>/linux/boot.scr
    firmware/build/YoctoProjects/<your-target-dir>/linux/system.bit
 
+A build with ``SOC_IP_STATIC`` set also needs ``linux/ip`` there: the board reads
+its static IP address from ``/boot/ip`` at start-up and falls back to DHCP without it.
+
 Every example below uses ``/dev/sdd`` for the card and ``/dev/sdd1`` for its boot
 partition. Substitute your own device node, and confirm it against the card's size
 and model with ``lsblk -o NAME,SIZE,MODEL,TRAN`` before writing to it.
 
 **Scripted approach** (preferred, using ``CreateDiskImage.sh`` from the platform
-submodule). This builds a fully partitioned image containing those four files, then
+submodule). This builds a fully partitioned image containing every file in the tarball, then
 writes it to the card. Run the script as a normal user: it invokes ``sudo`` itself
 for the steps that need root, and it must be executed, not sourced.
 
@@ -332,6 +335,10 @@ its FAT32 boot partition on ``/dev/sdd1``:
    sudo cp firmware/build/YoctoProjects/<your-target-dir>/linux/BOOT.BIN   boot/
    sudo cp firmware/build/YoctoProjects/<your-target-dir>/linux/image.ub   boot/
    sudo cp firmware/build/YoctoProjects/<your-target-dir>/linux/boot.scr   boot/
+   # Only present when SOC_IP_STATIC was set at build time
+   if [ -f firmware/build/YoctoProjects/<your-target-dir>/linux/ip ]; then
+      sudo cp firmware/build/YoctoProjects/<your-target-dir>/linux/ip boot/
+   fi
    sudo sync -f boot/
    sudo umount boot
 

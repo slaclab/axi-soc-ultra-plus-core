@@ -24,7 +24,8 @@
 ##
 ## Partition layout matches the manual fdisk procedure in the how-to:
 ##   p1  1 GiB  FAT32, label 'boot', bootable flag set -- holds BOOT.BIN,
-##              image.ub, boot.scr and system.bit
+##              image.ub, boot.scr, system.bit and zynqmp_fsbl.elf (plus ip
+##              for a SOC_IP_STATIC build)
 ##   p2  rest   ext4, label 'root'  -- the application partition
 ##
 ## p2 is only as large as the image, which is much smaller than a typical card.
