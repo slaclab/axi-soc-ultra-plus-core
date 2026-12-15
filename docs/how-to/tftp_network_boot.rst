@@ -407,18 +407,28 @@ Steps
 
       ``saveenv`` costs more than it looks.  The stored environment takes
       precedence over the one compiled into ``BOOT.BIN`` permanently, and
-      reflashing a ``tftp-only`` ``BOOT.BIN`` does **not** update it,
-      because U-Boot keeps the environment in a separate QSPI sector at
-      ``0x1E00000`` that the under-2 MB ``BOOT.BIN`` never reaches (a
-      bitstream-carrying ``BOOT.BIN`` overwrites it instead; see
-      :doc:`qspi_flash`).  A later build with a changed ``bootcmd``,
-      ``netboot``, or ``loadpl_net`` is then silently ignored: the board
-      keeps booting the old way after an apparently successful reflash.
-      Prefer leaving addressing volatile.  To undo a ``saveenv``, erase the
-      sector at the U-Boot prompt::
+      reflashing ``BOOT.BIN`` does **not** update it, because U-Boot stores
+      it separately, in a location that depends on the boot device.  An
+      SD-booted board writes ``uboot.env`` and ``uboot-redund.env`` to the
+      SD card's FAT boot partition.  A QSPI-booted (diskless ``tftp-only``)
+      board keeps two copies in QSPI, at ``0x1E00000`` and ``0x1E80000``,
+      which the under-2 MB ``BOOT.BIN`` never reaches (a bitstream-carrying
+      ``BOOT.BIN`` overwrites them instead; see :doc:`qspi_flash`).  A later
+      build with a changed ``bootcmd``, ``netboot``, or ``loadpl_net`` is
+      then silently ignored: the board keeps booting the old way after an
+      apparently successful reflash.  Prefer leaving addressing volatile.
+      To undo a ``saveenv`` on an SD-booted board, boot Linux and delete
+      both files::
+
+         rm -f /boot/uboot.env /boot/uboot-redund.env; sync
+
+      On a QSPI-booted board, erase both copies at the U-Boot prompt::
 
          sf probe 0 0 0
-         sf erase 0x1E00000 0x80000
+         sf erase 0x1E00000 0xC0000
+
+      ``env default -a; saveenv`` is not an undo: it stores this build's
+      defaults, which then mask the next build's the same way.
 
       See :doc:`qspi_flash` for the full explanation, including why the
       ``*** Warning - bad CRC, using default environment`` message on a

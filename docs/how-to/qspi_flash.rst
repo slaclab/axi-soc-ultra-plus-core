@@ -334,10 +334,14 @@ or switch it to QSPI boot without a power-cycle using XSCT (see
    ``0x1E00000``.  A later build with a changed ``bootcmd``, ``netboot``, or
    ``loadpl_net`` is then silently ignored, and that symptom (board still boots
    the old way after a successful reflash) is far more confusing than the
-   warning it replaced.  To undo one, erase the sector at the U-Boot prompt::
+   warning it replaced.  To undo one, erase both environment copies at the
+   U-Boot prompt.  The build enables ``CONFIG_ENV_REDUNDANT``, so ``saveenv``
+   alternates between ``0x1E00000`` and a redundant copy at ``0x1E80000``
+   (``CONFIG_ENV_OFFSET_REDUND``); erasing only the first leaves U-Boot
+   loading the second::
 
       sf probe 0 0 0
-      sf erase 0x1E00000 0x80000
+      sf erase 0x1E00000 0xC0000
 
    There is a second reason on boards flashed with a bitstream-carrying
    ``BOOT.BIN``: at roughly 34 MB it extends past ``0x1E00000``, so the boot
