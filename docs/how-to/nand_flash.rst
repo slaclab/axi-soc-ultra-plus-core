@@ -131,7 +131,8 @@ Options:
 - ``-S``: skip ``BOOT.BIN``, which is otherwise always programmed.  It holds
   the FSBL and U-Boot, so it is the part a TFTP network boot needs resident;
   build with ``BuildYoctoProject.sh -m tftp-only`` to get the bitstream-less
-  ``BOOT.BIN`` (under 2 MB) rather than the ~34 MB one.
+  ``BOOT.BIN`` (under 2 MB) rather than the ~34 MB one.  The target wrapper
+  must forward ``-m`` to the core script; see :ref:`TFTP network boot, Step 2 <tftp-boot-modes>`.
 - ``-n``: skip the ``-blank_check -verify`` QA/QC pass, which is **on by
   default**.  ``-verify`` reads the payload back and compares it against the
   image, the only positive proof the data landed where it belongs.  The cost
