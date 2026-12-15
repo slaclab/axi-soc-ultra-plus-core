@@ -243,7 +243,7 @@ then
 fi
 
 # Configure if we haven't already, or start from scratch
-if [ ! -d $proj_dir ] || [ $doConfigure -eq 1 ]
+if [ ! -f $proj_dir/.build_stamp ] || [ $doConfigure -eq 1 ]
 then
 
    # Remove older build and start from clean state
@@ -255,11 +255,8 @@ then
 
    # Create the project
    mkdir $proj_dir && cd $proj_dir
-   yes y | repo init -u https://github.com/Xilinx/yocto-manifests.git -b rel-v2026.1
-   repo sync
-
-   # Write out a build stamp with the XSA path
-   echo "$(readlink -f "$xsa")" > $proj_dir/.build_stamp
+   yes y | repo init -u https://github.com/Xilinx/yocto-manifests.git -b rel-v2026.1 || die "repo init failed"
+   repo sync || die "repo sync failed"
 
    # Xilinx environment specific Yocto setup and automation scripts
    BDIR=build source setupsdk > /dev/null
@@ -387,6 +384,9 @@ then
       echo -e "\n#====== > $projTop/shared/Yocto/local.conf < ======#" >> "$proj_dir/build/conf/local.conf"
       cat "$projTop/shared/Yocto/local.conf" >> "$proj_dir/build/conf/local.conf"
    fi
+
+   # Write out a build stamp with the XSA path, only once the configure steps have run
+   echo "$(readlink -f "$xsa")" > $proj_dir/.build_stamp
 else
    # cd to project dir in preparation for build
    cd $proj_dir
