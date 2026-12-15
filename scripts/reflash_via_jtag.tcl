@@ -17,6 +17,12 @@
 ##   source scripts/reflash_via_jtag.tcl
 ##   warm_inject_reflash /path/to/known-good/u-boot.elf
 ##
+##   # Last resort only (see 2. below). The four ELFs are in the Yocto
+##   # deploy directory, extracted from BOOT.BIN under boot.bin-extracted/
+##   # (Yocto names bl31 arm-trusted-firmware.elf):
+##   set d <build>/tmp/deploy/images/zynqmp-user/boot.bin-extracted
+##   cold_recovery_reflash $d/pmufw.elf $d/fsbl.elf $d/u-boot.elf $d/arm-trusted-firmware.elf
+##
 ## Two paths are provided, each independently bracketed by `connect` at the
 ## top and `disconnect` at the bottom, selecting targets only via
 ## `targets -set -filter {name =~ "..."}` (`-nocase` for the A53 core) --
@@ -74,13 +80,20 @@
 ##    warm_inject_reflash cannot reach a live U-Boot prompt (DDR was never
 ##    initialized this power cycle -- FSBL never ran). Overrides the sampled
 ##    boot-mode register (no physical SD/JTAG switch access is available)
-##    and drives the full PMU -> FSBL -> U-Boot download chain. The
+##    and drives the full PMU -> FSBL -> ATF (bl31.elf) + U-Boot download
+##    chain, following the UG1137 JTAG boot sequence. The
 ##    jtag_mode_val override MUST be verified against UG1085's
 ##    CRL_APB.BOOT_MODE_USER encoding -- or empirically, by comparing the
 ##    mrd -force reads below before and after the override -- before this
 ##    path is trusted for a real recovery; do not trust a third-party value
-##    blind. Rehearse this path once against the current known-good image
-##    before ever depending on it for a real recovery.
+##    blind (0x0100 has been confirmed on the RFSoC 4x2). Rehearse this path
+##    once against the current known-good image before ever depending on it
+##    for a real recovery.
+##
+##    The override survives `rst -system`, so expect a reset after the
+##    recovery (including a U-Boot `reset`) to come back up in JTAG mode
+##    rather than boot the SD card. Power-cycle the board, or clear the
+##    override first (`mwr 0xFF5E0200 0` from xsdb on the PSU target).
 ##############################################################################
 
 proc warm_inject_reflash {uboot_elf} {
@@ -95,7 +108,7 @@ proc warm_inject_reflash {uboot_elf} {
     puts "Drive the fatwrite reflash sequence from the serial console now (see header comment)."
 }
 
-proc cold_recovery_reflash {pmufw_elf fsbl_elf uboot_elf {jtag_mode_val 0x0100}} {
+proc cold_recovery_reflash {pmufw_elf fsbl_elf uboot_elf bl31_elf {jtag_mode_val 0x0100}} {
     connect
 
     targets -set -filter {name =~ "PSU"}
@@ -106,19 +119,42 @@ proc cold_recovery_reflash {pmufw_elf fsbl_elf uboot_elf {jtag_mode_val 0x0100}}
     set after [mrd -force 0xFF5E0200]
     puts "BOOT_MODE_USER after override  = $after"
     rst -system
+    after 2000
+
+    # The PMU only appears on the debug chain once the CSU JTAG security
+    # gates are open (UG1137, Loading PMU Firmware in JTAG Boot Mode)
+    targets -set -filter {name =~ "PSU"}
+    mwr 0xffca0038 0x1ff
+    after 500
 
     targets -set -filter {name =~ "MicroBlaze PMU"}
     dow $pmufw_elf
     con
+    after 500
 
-    targets -set -filter {name =~ "PSU"}
+    # In JTAG boot mode A53 #0 is held in reset: release it and run the FSBL
+    # there, then give it time to initialize DDR before halting it
+    targets -set -nocase -filter {name =~ "*A53*#0*"}
+    rst -processor
     dow $fsbl_elf
     con
+    after 5000
+    stop
 
+    # ATF's default console is UART0 (ZYNQMP_CONSOLE=cadence0). On boards
+    # whose console is UART1 (e.g. RFSoC 4x2) the FSBL leaves UART0 in reset,
+    # and ATF then spins forever in its first putc. Clearing the reset is a
+    # no-op on boards that already use UART0.
+    targets -set -filter {name =~ "PSU"}
+    mask_write 0xFF5E0238 0x2 0x0
     targets -set -nocase -filter {name =~ "*A53*#0*"}
+
+    # U-Boot runs on top of ATF (bl31), which must be loaded too; con starts
+    # at the bl31 entry point, which then hands off to U-Boot
     dow $uboot_elf
+    dow $bl31_elf
     con
 
     disconnect
-    puts "cold_recovery_reflash: PMU/FSBL/U-Boot chain loaded from JTAG. Verify at the serial console."
+    puts "cold_recovery_reflash: PMU/FSBL/ATF/U-Boot chain loaded from JTAG. Verify at the serial console."
 }
