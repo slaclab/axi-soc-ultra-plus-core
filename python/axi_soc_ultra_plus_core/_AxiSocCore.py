@@ -111,7 +111,7 @@ class AxiSocCore(pr.Device):
         timeout_iterations = int(timeout / 0.1) if timeout > 0 else float('inf')
         timeout_counter = 0
 
-        # Wait for the AXI-Lite to recover from reset
+        # Wait for the DSP reset to deassert
         while watchdog_counter < watchdog_limit:
             if not self.AxiVersion.DspReset.get():
                 watchdog_counter += 1

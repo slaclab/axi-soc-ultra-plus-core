@@ -56,7 +56,7 @@ class Hardware(pr.Device):
 
         # Add LMX device
         for i in range(2):
-            virtualOffset  = ( i+1 << 48) # SPI_Device_Index  = 0
+            virtualOffset  = ( i+1 << 48) # SPI_Device_Index  = i+1 (LMK uses 0)
             virtualOffset |= ( 1   << 44) # SPI_Address_Bytes = 1
             virtualOffset |= ( 2   << 40) # SPI_Data_Bytes    = 2
             self.add(ti.Lmx2594(
