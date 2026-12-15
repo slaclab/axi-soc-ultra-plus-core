@@ -140,7 +140,7 @@ class SigGenLoader(pr.Device):
         wordLengths[ch] = wordLength
         bufLength       = reduce(lcm, wordLengths.values())
 
-        ## Check if couldn't find integer multiple
+        ## Check that the waveform fits in the RAM
         if bufLength > self.ramDepth:
             click.secho(f'waveform length longer than buffering ({bufLength} > {self.ramDepth})', fg='red')
             return
@@ -172,7 +172,7 @@ class SigGenLoader(pr.Device):
             click.secho('Unable to find an integer multiple of unit interval with respect to # of sample per clock cycle', fg='red')
             return
 
-        ## Check if couldn't find integer multiple
+        ## Check that the waveform fits in the RAM
         if wordLength > self.ramDepth:
             click.secho('waveform length longer than buffering', fg='red')
             return
