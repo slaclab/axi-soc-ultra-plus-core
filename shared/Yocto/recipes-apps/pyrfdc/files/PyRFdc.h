@@ -169,9 +169,10 @@ inline bool CommitNeedsUpdateEvent(uint32_t eventSource) {
     return (eventSource == XRFDC_EVNT_SRC_TILE) || (eventSource == XRFDC_EVNT_SRC_SLICE);
 }
 
-//! Config ROM mixer registers of a tile at tile-only offsets 0x200 + 0x10*block:
+//! Config ROM mixer registers of a tile at tile-only offsets 0x200 + 0x10*slice:
 //! +0x0 MixerType, +0x4 MixerInputDataType, +0x8 and +0xC the low and high words
-//! of NCOFreq. Split a tile-only address in 0x200 to 0x23C into block and field.
+//! of NCOFreq. Split a tile-only address in 0x200 to 0x23C into IP slice and field
+//! (driver block j is slice 2*j on a high-speed ADC tile).
 inline void RomMixerIndex(uint32_t tileAddr, uint32_t& block, uint32_t& field) {
     block = ((tileAddr - 0x200) >> 4) & 0x3;
     field = ((tileAddr - 0x200) >> 2) & 0x3;
