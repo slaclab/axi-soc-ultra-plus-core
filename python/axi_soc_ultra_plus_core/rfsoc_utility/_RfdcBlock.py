@@ -950,7 +950,8 @@ class RfdcBlock(pr.Device):
                             bitSize      = 32,
                             mode         = 'RW',
                             number       = 4,
-                            stride       = 4)
+                            stride       = 4,
+                            groups       = ['NoConfig']) # RW, but a write turns the override on: LoadConfig would pin the saved read-back
 
                     self.addNodes(ConfigVariable,
                         name         = 'CAL_BLOCK_OCB2_Coeff', # XRFDC_CAL_BLOCK_OCB2	Offset Calibration Block (Foreground)
@@ -959,7 +960,8 @@ class RfdcBlock(pr.Device):
                         bitSize      = 32,
                         mode         = 'RW',
                         number       = 4,
-                        stride       = 4)
+                        stride       = 4,
+                        groups       = ['NoConfig']) # RW, but a write turns the override on: LoadConfig would pin the saved read-back
 
                     self.addNodes(ConfigVariable,
                         name         = 'CAL_BLOCK_GCB_Coeff', # XRFDC_CAL_BLOCK_GCB	Gain Calibration Block (Background)
@@ -968,7 +970,8 @@ class RfdcBlock(pr.Device):
                         bitSize      = 32,
                         mode         = 'RW',
                         number       = 4,
-                        stride       = 4)
+                        stride       = 4,
+                        groups       = ['NoConfig']) # RW, but a write turns the override on: LoadConfig would pin the saved read-back
 
                     self.addNodes(ConfigVariable,
                         name         = 'CAL_BLOCK_TSCB_Coeff', # XRFDC_CAL_BLOCK_TSCB	Time Skew Calibration Block (Background)
@@ -977,7 +980,8 @@ class RfdcBlock(pr.Device):
                         bitSize      = 32,
                         mode         = 'RW',
                         number       = 8,
-                        stride       = 4)
+                        stride       = 4,
+                        groups       = ['NoConfig']) # RW, but a write turns the override on: LoadConfig would pin the saved read-back
 
                     #######################################################################################
                     # https://docs.amd.com/r/en-US/pg269-rf-data-converter/struct-XRFdc_Cal_Freeze_Settings
