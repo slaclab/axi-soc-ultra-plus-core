@@ -518,7 +518,7 @@ void PyRFdc::ConfigStatusReg(uint32_t addr) {
 }
 
 //! Serve the Vivado mixer fields of the RFDC config ROM at tile-only 0x200 to
-//! 0x23C, 0x10 bytes per block: MixerType, MixerInputDataType and the two words
+//! 0x23C, 0x10 bytes per IP slice: MixerType, MixerInputDataType and the two words
 //! of NCOFreq. They are the values XRFdc_CfgInitialize was given, served so the
 //! host can restore a never-written mixer. NCOFreq is read from the config
 //! because XRFdc_DACInitialize seeds the DAC driver cache from MixerType instead.
@@ -2337,7 +2337,7 @@ void PyRFdc::CalFreeze(uint8_t index) {
 
         // Check if write
         if (!rdTxn_) {
-            // https://docs.amd.com/r/en-US/pg269-rf-data-converter/struct-XRFdc_Calibration_Coefficients
+            // https://docs.amd.com/r/en-US/pg269-rf-data-converter/struct-XRFdc_Cal_Freeze_Settings
             switch (index) {
                 case 0:
                     settings.CalFrozen = data_;
@@ -2360,7 +2360,7 @@ void PyRFdc::CalFreeze(uint8_t index) {
 
         // Else read
         } else {
-            // https://docs.amd.com/r/en-US/pg269-rf-data-converter/struct-XRFdc_Calibration_Coefficients
+            // https://docs.amd.com/r/en-US/pg269-rf-data-converter/struct-XRFdc_Cal_Freeze_Settings
             switch (index) {
                 case 0:
                     data_ = settings.CalFrozen;
