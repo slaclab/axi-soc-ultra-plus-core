@@ -104,6 +104,11 @@ then
    show_help
 fi
 
+# Make the path arguments absolute: they are used after cd $proj_dir
+xsa=$(realpath -m "$xsa")
+projTop=$(realpath -m "$projTop")
+path=$(realpath -m "$path")
+
 ##############################################################################
 # Generate commonly used local variables
 ##############################################################################
