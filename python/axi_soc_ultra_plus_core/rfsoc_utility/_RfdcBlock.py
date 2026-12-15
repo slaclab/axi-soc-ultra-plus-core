@@ -1450,6 +1450,7 @@ class RfdcBlock(pr.Device):
             bitSize      = 32,
             mode         = 'WO',
             hidden       = True,
+            groups       = ['NoConfig'], # WO action: XRFdc_IntrEnable(0) still sets the common interrupt enable
         ))
 
         #######################################################################################
@@ -1463,6 +1464,7 @@ class RfdcBlock(pr.Device):
             bitSize      = 32,
             mode         = 'WO',
             hidden       = True,
+            groups       = ['NoConfig'], # WO action: the unread shadow (0) is not a setting
         ))
 
         #######################################################################################
@@ -1476,6 +1478,7 @@ class RfdcBlock(pr.Device):
             bitSize      = 32,
             mode         = 'WO',
             hidden       = True,
+            groups       = ['NoConfig'], # WO action: the unread shadow (0) is not a setting
         ))
 
         #######################################################################################
