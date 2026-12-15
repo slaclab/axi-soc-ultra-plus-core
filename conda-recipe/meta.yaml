@@ -26,4 +26,4 @@ about:
    home: https://github.com/slaclab/axi-soc-ultra-plus-core
    license: SLAC Open License
    license_file: LICENSE.txt
-   summary: Zynq UltraScale+ Devices Register Reference
+   summary: AXI SoC UltraScale+ Core Firmware Library
