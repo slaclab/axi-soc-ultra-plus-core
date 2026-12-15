@@ -32,12 +32,12 @@ entity Ssr12ToSsr16Gearbox is
       -- Number of channels
       NUM_CH_G             : positive);
    port (
-      -- SSR_IN_G Write Interface
+      -- SSR=12 Write Interface
       wrClk   : in  sl;
       wrRst   : in  sl := '0';
       wrValid : in  sl := '1';
       wrData  : in  Slv192Array(NUM_CH_G-1 downto 0);
-      -- 2xSSR_IN_G Read Interface
+      -- SSR=16 Read Interface
       rdClk   : in  sl;
       rdRst   : in  sl;
       rdValid : out sl;
