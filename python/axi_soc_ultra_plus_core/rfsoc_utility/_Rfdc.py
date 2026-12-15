@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# Title      : Xilinx RFSoC RF data converter tile
+# Title      : Xilinx RFSoC RF data converter
 #-----------------------------------------------------------------------------
 # Description: Complementary mapping to class PyRFdc(rogue::interfaces::memory)
 #-----------------------------------------------------------------------------
