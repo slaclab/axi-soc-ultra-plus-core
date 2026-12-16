@@ -1969,6 +1969,12 @@ class Rfdc(pr.Device):
     def Init(self):
         print( f'{self.path}: Initialize RFDC')
 
+        # Refuse a disabled device first: it issues no read, so the ConfigStatus check
+        # below would test a stale shadow (0, NotLoaded, if it was never read) and blame
+        # the config ROM. Same refusal as _runSequence.
+        if self.enable.value() is not True:
+            raise RuntimeError(f'{self.path}.Init refused: {self.path} is not enabled, so no tile would be restarted')
+
         # Refuse to run on a bad config: PyRFdc never calls XRFdc_CfgInitialize
         # unless the PYRFDC_CONFIG ROM validated, so every reset command below
         # would be refused anyway. Fail loudly here instead of letting the
