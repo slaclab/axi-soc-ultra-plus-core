@@ -3899,6 +3899,16 @@ void PyRFdc::MtsSync() {
             return;
         }
 
+        // Forget the DTC codes of the previous sync, as XRFdc_MultiConverter_Init does;
+        // a stale code would be programmed for a tile that finds no safe SysRef
+        // capture window, and would bias the codes picked for the other tiles.
+        // Init itself is not called again: it would also reset RefTile,
+        // Target_Latency and SysRef_Enable.
+        for(i=0; i<4; i++) {
+            mtsConfig_[tileType_].DTC_Set_PLL.DTC_Code[i] = -1;
+            mtsConfig_[tileType_].DTC_Set_T1.DTC_Code[i]  = -1;
+        }
+
         // https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_MultiConverter_Sync
         status = XRFdc_MultiConverter_Sync(RFdcInstPtr_, tileType_, &mtsConfig_[tileType_]);
         if (status == XRFDC_MTS_OK) {
