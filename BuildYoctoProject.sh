@@ -260,15 +260,15 @@ then
    repo sync || die "repo sync failed"
 
    # Xilinx environment specific Yocto setup and automation scripts
-   BDIR=build source setupsdk > /dev/null
+   BDIR=build source setupsdk > /dev/null || die "source setupsdk failed"
 
    ##############################################################################
    # Importing Hardware Configuration
    ##############################################################################
 
    # Create a new layer for your custom hardware configuration
-   bitbake-layers create-layer $proj_dir/sources/meta-user
-   bitbake-layers add-layer    $proj_dir/sources/meta-user
+   bitbake-layers create-layer $proj_dir/sources/meta-user || die "bitbake-layers create-layer meta-user failed"
+   bitbake-layers add-layer    $proj_dir/sources/meta-user || die "bitbake-layers add-layer meta-user failed"
 
    # Create the conf/machine/zynqmp-user.conf
    mkdir $proj_dir/sources/meta-user/conf/machine
@@ -329,7 +329,7 @@ then
    ln -s $axi_soc_ultra_plus_core/shared/Yocto/recipes-apps $proj_dir/sources/meta-user/recipes-apps
 
    # Add the shared netboot-hooks BitBake layer (u-boot-xlnx netboot env override)
-   bitbake-layers add-layer "$axi_soc_ultra_plus_core/shared/Yocto"
+   bitbake-layers add-layer "$axi_soc_ultra_plus_core/shared/Yocto" || die "bitbake-layers add-layer $axi_soc_ultra_plus_core/shared/Yocto failed"
 
    # Update Application with user configuration
    echo "DMA_NUM_LANES = \"${numLane}\"" >> $proj_dir/build/conf/local.conf
@@ -356,7 +356,7 @@ then
          if [ -d "$d" ]
          then
             echo "Adding layer $d"
-            bitbake-layers add-layer "$d"
+            bitbake-layers add-layer "$d" || die "bitbake-layers add-layer $d failed"
          fi
       done
    fi
@@ -372,7 +372,7 @@ then
          if [ -d "$d" ]
          then
             echo "Adding layer $d"
-            bitbake-layers add-layer "$d"
+            bitbake-layers add-layer "$d" || die "bitbake-layers add-layer $d failed"
          fi
       done
    fi
