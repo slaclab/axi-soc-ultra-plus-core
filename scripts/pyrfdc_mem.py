@@ -272,10 +272,15 @@ def main():
         sys.stderr.write('pyrfdc_mem: payload size %d differs from expected size %d\n' % (payloadSize, args.expect_size))
         return EXIT_BAD_SIZE
     if args.check_mem:
-        with open(args.check_mem) as f:
-            if parseMem(f.read()) != image:
-                sys.stderr.write('pyrfdc_mem: %s does not match the image built from %s\n' % (args.check_mem, args.xci))
-                return EXIT_BAD_INPUT
+        try:
+            with open(args.check_mem) as f:
+                mem = parseMem(f.read())
+        except (OSError, ValueError, struct.error) as e:
+            sys.stderr.write('pyrfdc_mem: %s\n' % e)
+            return EXIT_BAD_INPUT
+        if mem != image:
+            sys.stderr.write('pyrfdc_mem: %s does not match the image built from %s\n' % (args.check_mem, args.xci))
+            return EXIT_BAD_INPUT
     if args.out:
         writeAtomic(args.out, formatMem(image))
     return 0
