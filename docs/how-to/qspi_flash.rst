@@ -103,10 +103,12 @@ flash.
 
    # Define default parameters for QSPI
    # -flash_density is the per-device density in Mbit and is required
-   # for the dual_parallel and dual_stacked configurations
+   # for the dual_parallel and dual_stacked configurations. Use the -d value
+   # from the table above: 2048 for the 2 x 256 MB boards, 512 for the
+   # ZCU102 and TE0835 (512 cannot reach image.ub on the 2 x 256 MB boards)
    default_parameter="\
    -flash_type qspi-x8-dual_parallel \
-   -flash_density 512 \
+   -flash_density <-d value from the table above> \
    -fsbl linux/zynqmp_fsbl.elf \
    -blank_check -verify"
 
