@@ -1324,18 +1324,13 @@ class RfdcBlock(pr.Device):
         #######################################################################################
         # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_GetDataWidth
         #######################################################################################
-        #######################################################################################
-        # The reason why DataWidth variable is commented out is because it always returns 0
-        # It was returns zeros because ADCTile_Config[Tile_Id].ADCBlock_Digital_Config[Block_Id].DataWidth
-        # and DACTile_Config[Tile_Id].DACBlock_Digital_Config[Block_Id].DataWidth is never set by the driver
-        #######################################################################################
-#        self.add(pr.RemoteVariable(
-#            name         = 'DataWidth',
-#            description  = 'Returns the data width for the RF-ADC or RF-DAC',
-#            offset       = 0x1B8,
-#            bitSize      = 32,
-#            mode         = 'RO',
-#        ))
+        self.add(pr.RemoteVariable(
+            name         = 'DataWidth',
+            description  = 'Returns the data width for the RF-ADC or RF-DAC',
+            offset       = 0x1B8,
+            bitSize      = 32,
+            mode         = 'RO',
+        ))
 
         #######################################################################################
         # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_GetInverseSincFilter
