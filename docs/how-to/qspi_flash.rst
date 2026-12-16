@@ -292,10 +292,12 @@ finishes.
 
 .. tip::
 
-   If the boot mode step fails with
-   ``no targets found with "name =~ "*PSU*""`` and the available target is
-   ``whole scan chain (DR shift through all zeroes)``, no device is answering
-   on the JTAG chain: the board is powered off, held in reset, or miscabled.
+   If the boot mode step prints ``PSU target did not appear within 30 s``,
+   lists only ``whole scan chain (DR shift through all zeroes)`` as the
+   available target, and fails with ``PSU target unavailable``, no device is
+   answering on the JTAG chain: the board is powered off, held in reset, or
+   miscabled.  (Typed by hand, the same condition reports
+   ``no targets found with "name =~ "*PSU*""``.)
    Check it directly with::
 
       xsdb -eval 'connect; after 4000; jtag targets'
