@@ -230,9 +230,15 @@ begin
                axilRst         => axiRst);
       end generate;
 
+      NO_SYSMON : if (not SYSMON_ENABLE_G) generate
+         sysmonError <= '0';
+      end generate;
+
    end generate;
 
    SIM_CPU : if (ROGUE_SIM_EN_G) generate
+
+      sysmonError <= '0';
 
       U_TcpToAxiLite : entity surf.RogueTcpMemoryWrap
          generic map (
