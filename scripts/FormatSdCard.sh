@@ -12,8 +12,10 @@
 ## Partitions, formats and loads a physical SD card in one step, from the
 ## .linux.tar.gz that BuildYoctoProject.sh produces:
 ##
-##   p1  1 GiB  FAT32, label 'boot', bootable -- BOOT.BIN, image.ub, boot.scr
-##                                               and system.bit are copied here
+##   p1  1 GiB  FAT32, label 'boot', bootable -- BOOT.BIN, image.ub, boot.scr,
+##                                               system.bit and zynqmp_fsbl.elf
+##                                               (plus ip for a SOC_IP_STATIC
+##                                               build) are copied here
 ##   p2  rest   ext4,  label 'root'           -- the application partition,
 ##                                               sized to the rest of the card
 ##
@@ -247,7 +249,7 @@ sudo mount "${part}1" "$mount_dir"
 mountpoint -q "$mount_dir" || die "Failed to mount ${part}1 on $mount_dir"
 
 echo "Extracting boot images to ${part}1"
-# --strip-components=1 drops the tarball's linux/ prefix so the four boot files
+# --strip-components=1 drops the tarball's linux/ prefix so the boot files
 # land at the root of the partition, which is where the BootROM looks
 sudo tar xfo "$archive_file" --strip-components=1 --directory="$mount_dir"
 # umount below flushes on its own, but syncing here surfaces a late write error
