@@ -56,10 +56,10 @@ function show_help {
    echo "                  containing linux/BOOT.BIN, linux/boot.scr and linux/image.ub (required)"
    echo " -t FLASH_TYPE  - Value passed to 'program_flash -flash_type' (Default: qspi-x8-dual_parallel)"
    echo "                  Must be a 'qspi-*' type; use program_nand_flash.sh for NAND"
-   echo " -d DENSITY     - Total flash density in MB across the configuration, passed to"
-   echo "                  'program_flash -flash_density' (Default: 512, i.e. two 2Gbit"
-   echo "                  MT25QU02G at 256MB each; correct for ZCU208, ZCU216, ZCU111,"
-   echo "                  ZCU670 and the SLAC RFMC carrier. The ZCU102 needs -d 128)."
+   echo " -d DENSITY     - Per-device flash density in Mbit, passed to"
+   echo "                  'program_flash -flash_density' (Default: 512, i.e. 64MB per"
+   echo "                  device; correct for the ZCU102 and TrenzTe0835. ZCU208, ZCU216,"
+   echo "                  ZCU111, ZCU670 and the SLAC RFMC carrier need -d 2048)."
    echo "                  One of 16 32 64 128 256 512 1024 2048. It selects the mini"
    echo "                  u-boot flash writer, and is required for the dual_parallel"
    echo "                  and dual_stacked types"
@@ -324,7 +324,7 @@ esac
 
 case "$density" in
    16|32|64|128|256|512|1024|2048) ;;
-   *) die "Invalid -d density '$density' (expected one of 16 32 64 128 256 512 1024 2048, in MB)";;
+   *) die "Invalid -d density '$density' (expected one of 16 32 64 128 256 512 1024 2048, in Mbit per device)";;
 esac
 
 if [ -n "$fsbl" ]; then
@@ -491,7 +491,7 @@ function flash_image {
 echo "########################################################################"
 echo "Flash type: $flashType"
 if [ "$useDensity" -eq 1 ]; then
-   echo "Flash density: $density MB total ($((density * 8)) Mbit)"
+   echo "Flash density: $density Mbit per device ($((density / 4)) MB total)"
 fi
 echo "FSBL: $(basename "$fsbl") ($fsblSource)"
 echo "JTAG target: ${armDapTarget:-<program_flash default>}"

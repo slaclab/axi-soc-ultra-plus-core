@@ -52,10 +52,10 @@ Prerequisites
 
    ``program_flash`` requires ``-flash_density`` for the ``dual_parallel``
    and ``dual_stacked`` configurations.  Omitting it fails with
-   ``ERROR: Flash Density not specified``.  The value is the **total** size in
-   MB across the configuration, one of ``16 32 64 128 256 512 1024 2048``, as
-   in the tool's own example: "Zynq MP (1GB QSPI Dual Parallel) ...
-   ``-flash_density 1024``".  It also selects the mini u-boot flash writer.
+   ``ERROR: Flash Density not specified``.  The value is the density of
+   **each** device in Mbit, one of ``16 32 64 128 256 512 1024 2048``.  It
+   selects the mini u-boot flash writer, whose ``parallel-memories`` is that
+   size per device, and the writer refuses any access past the sum.
 
 Every board in the table below wires QSPI as ``Dual Parallel`` with a
 ``x4`` data mode, which is the ``qspi-x8-dual_parallel`` flash type.  Only
@@ -70,15 +70,16 @@ the two parallel devices:
 ==================== ======================== ========== ==========
 Board                ``parallel-memories``    per device ``-d``
 ==================== ======================== ========== ==========
-ZCU208 / ZCU216      ``0x10000000`` each      256 MB     ``512``
-ZCU111 / ZCU670      ``0x10000000`` each      256 MB     ``512``
-SLAC RFMC carrier    ``0x10000000`` each      256 MB     ``512``
-ZCU102               ``0x4000000`` each       64 MB      ``128``
+ZCU208 / ZCU216      ``0x10000000`` each      256 MB     ``2048``
+ZCU111 / ZCU670      ``0x10000000`` each      256 MB     ``2048``
+SLAC RFMC carrier    ``0x10000000`` each      256 MB     ``2048``
+ZCU102 / TrenzTe0835 ``0x4000000`` each       64 MB      ``512``
 ==================== ======================== ========== ==========
 
-``-d`` is the sum of the pair, so it is twice the per-device size.  The ``512``
-default therefore covers every board in the table except the ZCU102, which needs
-``-d 128``.
+``-d`` is the per-device size in Mbit (bytes x 8 / 2^20).  The ``512``
+default matches the ZCU102 and TE0835.  On the 2 x 256 MB boards it limits the
+writer to 128 MB, which covers the default ``BOOT.BIN``-only flow; pass
+``-d 2048`` to use the whole flash.
 
 .. note::
 
@@ -101,7 +102,7 @@ flash.
    cd firmware/build/YoctoProjects/<your-target-dir>
 
    # Define default parameters for QSPI
-   # -flash_density is the total size in MB across the pair and is required
+   # -flash_density is the per-device density in Mbit and is required
    # for the dual_parallel and dual_stacked configurations
    default_parameter="\
    -flash_type qspi-x8-dual_parallel \
@@ -152,7 +153,7 @@ Options:
   (default ``qspi-x8-dual_parallel``).  Must be a ``qspi-*`` type; the
   script rejects ``nand-*`` types and points at ``program_nand_flash.sh``,
   since the ``image.ub`` offset it programs is fixed at the QSPI one.
-- ``-d DENSITY``: total flash density in MB passed to
+- ``-d DENSITY``: per-device flash density in Mbit passed to
   ``-flash_density`` (default ``512``).  Passed only for the
   ``dual_parallel`` / ``dual_stacked`` configurations that require it, or
   whenever ``-d`` is given explicitly.
