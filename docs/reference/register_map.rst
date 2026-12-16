@@ -2,9 +2,12 @@ Register Map
 ============
 
 This page documents the AXI-Lite addressing model used across all ``axi-soc-ultra-plus-core``
-platform designs. The same hierarchical crossbar pattern appears in every ``Simple-*-Example``
-application repo; only the per-application sub-indices (documented in each application repo's
-own reference pages) differ.
+platform designs. The same hierarchical crossbar pattern appears in every RFSoC
+``Simple-*-Example`` application repo; only the per-application sub-indices (documented in each
+application repo's own reference pages) differ. The non-RFSoC examples
+(``Simple-Kria-Kv260-Example``, ``Simple-ZCU102-Example``) have no top-level crossbar and no
+``AppPkg.vhd``: their ``Application`` sits directly on the core's application window
+(``0x8000_0000`` in the core, ``0x04_8000_0000`` from Python).
 
 Hierarchical AXI-Lite crossbar
 ------------------------------
@@ -105,7 +108,9 @@ Any unmapped address returns DECERR rather than hanging the bus.
 --------------------------
 
 ADC and DAC sample data between the RFDC wrapper and the application logic flows on a
-256-bit parallel bus at ``dspClk`` (312.5 MHz). The type is defined in ``surf.StdRtlPkg``:
+256-bit parallel bus at ``dspClk``, whose rate the PLL in each application's
+``RfDataConverter`` sets (312.5 MHz on the RFSoC 4x2 and ZCU208, 256 MHz on the ZCU111,
+156.25 MHz on the ZCU216). The type is defined in ``surf.StdRtlPkg``:
 
 .. code-block:: vhdl
 
@@ -117,8 +122,8 @@ ADC and DAC sample data between the RFDC wrapper and the application logic flows
 Each 256-bit word carries ``SAMPLE_PER_CYCLE_C = 16`` samples of 16 bits each:
 
 - 16 samples × 16 bits = 256 bits per channel per ``dspClk`` cycle
-- At 312.5 MHz, this yields an effective throughput of 312.5 MHz × 16 = 5 GS/s
-  (the actual ADC/DAC sample rate is set by the RFDC tile configuration)
+- At the RFSoC 4x2's 312.5 MHz, this yields an effective throughput of 312.5 MHz × 16 =
+  5 GS/s (the actual ADC/DAC sample rate is set by the RFDC tile configuration)
 
 The ``Slv256Array`` type is generic across all channel counts. Each application's top-level
 entity declares the port widths to match its board's RFDC configuration.
@@ -126,7 +131,7 @@ entity declares the port widths to match its board's RFDC configuration.
 ``AppPkg`` constants pattern
 ----------------------------
 
-Each application repo contains a VHDL package ``AppPkg.vhd`` that declares the
+Each RFSoC application repo contains a VHDL package ``AppPkg.vhd`` that declares the
 design-wide constants tying RTL generics to Python parameters:
 
 .. code-block:: vhdl
