@@ -63,6 +63,7 @@ do
         i) image=${OPTARG};;
         m) uboot_netboot_mode=${OPTARG}; modeExplicit=1;;
         H) show_help;;
+        *) show_help;;
     esac
 done
 
