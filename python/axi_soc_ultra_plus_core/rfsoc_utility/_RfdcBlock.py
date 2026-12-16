@@ -207,21 +207,23 @@ class CoeffOverrideDisable(pr.RemoteVariable):
 #######################################################################################
 # recordCommit is the function of the Mixer, QMC and PllConfig commit commands. It
 # records an operator commit so a restart can re-apply exactly what was committed:
-# every ConfigVariable of the group is snapshotted (the value the operator wrote, or the
-# staging word the commit is about to program for a field never written), the commit
-# word is written, and the snapshot is stored only when that write returned without an
-# error, the group is enabled and the Rfdc IgnoreMetalError debug setting is off (a
-# driver error is then swallowed). A commit under IgnoreMetalError on an enabled group
-# cannot be confirmed, so it drops the earlier snapshot and a restart treats the group
-# as never committed. A commit under a disabled group and a commit that raises keep the
-# earlier snapshot. The restart sequence in Rfdc writes the snapshot back and writes the
-# commit word with RemoteCommand.set, which does not come back through here.
+# every ConfigVariable of the group is snapshotted as the staging word the commit is
+# about to program (read back from PyRFdc, not the value last written: a restart or a
+# RefreshStaging reloads the staging from the hardware, so a value staged and never
+# committed may no longer be there), the commit word is written, and the snapshot is
+# stored only when that write returned without an error, the group is enabled and the
+# Rfdc IgnoreMetalError debug setting is off (a driver error is then swallowed). A
+# commit under IgnoreMetalError on an enabled group cannot be confirmed, so it drops
+# the earlier snapshot and a restart treats the group as never committed. A commit
+# under a disabled group and a commit that raises keep the earlier snapshot. The
+# restart sequence in Rfdc writes the snapshot back and writes the commit word with
+# RemoteCommand.set, which does not come back through here.
 #######################################################################################
 def recordCommit(group, cmd):
     snapshot = {}
     for name, var in group.variables.items():
         if isinstance(var, ConfigVariable):
-            snapshot[name] = var.replayValue() if var.isRecorded() else var.get(read=True)
+            snapshot[name] = var.get(read=True)
     cmd.set(1)
     if not _enabled(group):
         return
