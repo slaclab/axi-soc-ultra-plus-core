@@ -122,7 +122,7 @@ board for TFTP. The shared hooks must not bake in any subnet.
 At the `ZynqMP>` prompt (interrupt the autoboot) the exact working manual sequence:
 ```
 dhcp                              # -> "DHCP client bound to address 10.0.0.xxx (N ms)" (lease from the lab dhcpd)
-setenv serverip 10.0.0.1          # explicit; do NOT rely on a DHCP next-server
+setenv serverip 10.0.0.1          # explicit; enough here only because the lab dhcpd sends no next-server (else also: setenv tftpserverip)
 tftpboot 0x10000000 image.ub      # -> "Bytes transferred = <FIT size>"
 bootm 0x10000000                  # -> kernel boots -> "SimpleRfSoc4x2Example login:"
 ```
