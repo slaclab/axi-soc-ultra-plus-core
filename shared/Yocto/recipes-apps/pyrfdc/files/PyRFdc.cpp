@@ -1548,8 +1548,21 @@ void PyRFdc::InterpolationFactor() {
 
         // Check if write
         if (!rdTxn_) {
-            // https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_SetInterpolationFactor
-            status = XRFdc_SetInterpolationFactor(RFdcInstPtr_, tileId_, blockId_, settings);
+            uint32_t current = 0;
+
+            // A Gen3 DAC in full bandwidth bypass refuses every interpolation write, even
+            // of the factor it already has, so writing back a saved value (LoadConfig, the
+            // restart write-back) would fail. Nothing can change in bypass: succeed when
+            // the requested factor is the current one, and let the driver refuse others.
+            if ((RFdcInstPtr_->RFdc_Config.IPType >= XRFDC_GEN3) &&
+                (XRFdc_RDReg(RFdcInstPtr_, XRFDC_BLOCK_BASE(tileType_, tileId_, blockId_), XRFDC_DAC_DATAPATH_OFFSET, XRFDC_DATAPATH_MODE_MASK) == XRFDC_DAC_INT_MODE_FULL_BW_BYPASS) &&
+                (XRFdc_GetInterpolationFactor(RFdcInstPtr_, tileId_, blockId_, &current) == XRFDC_SUCCESS) &&
+                (current == settings)) {
+                status = XRFDC_SUCCESS;
+            } else {
+                // https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_SetInterpolationFactor
+                status = XRFdc_SetInterpolationFactor(RFdcInstPtr_, tileId_, blockId_, settings);
+            }
 
         // Else read
         } else {
