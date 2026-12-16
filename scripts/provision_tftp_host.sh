@@ -105,7 +105,7 @@ esac
 ##############################################################################
 
 missing=0
-for tool in dnsmasq curl find; do
+for tool in dnsmasq find; do
    command -v "$tool" >/dev/null 2>&1 || { echo "Missing tool: $tool"; missing=1; }
 done
 if [ "$missing" -ne 0 ]; then
