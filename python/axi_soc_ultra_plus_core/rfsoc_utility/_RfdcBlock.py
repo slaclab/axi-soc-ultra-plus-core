@@ -730,6 +730,7 @@ class RfdcBlock(pr.Device):
                     bitSize      = 3,
                     mode         = 'WO',
                     enum         = enumUpdateThreshold,
+                    bulkOpEn     = False, # WO: keep the unread shadow out of WriteAll/LoadConfig when ForceWrite is set
                     groups       = ['NoConfig'], # WO action: the unread shadow (0) is not a valid argument
                 ))
 
@@ -868,6 +869,7 @@ class RfdcBlock(pr.Device):
                 mode         = 'WO',
                 units        = 'μA',
                 disp         = '{:d}',
+                bulkOpEn     = False, # WO: keep the unread shadow out of WriteAll/LoadConfig when ForceWrite is set
                 groups       = ['NoConfig'], # WO with a range: the unread shadow (0) is not a valid value to save
             ))
 
@@ -943,7 +945,8 @@ class RfdcBlock(pr.Device):
                             2 : "XRFDC_CAL_BLOCK_GCB",  #define XRFDC_CAL_BLOCK_GCB  2
                             3 : "XRFDC_CAL_BLOCK_TSCB", #define XRFDC_CAL_BLOCK_TSCB 3
                         },
-                        groups       = ['NoConfig'], # WO action: the unread shadow (0) is not a valid argument
+                        bulkOpEn     = False, # WO: keep the unread shadow out of WriteAll/LoadConfig when ForceWrite is set
+                        groups       = ['NoConfig'], # WO action: the unread shadow (0) is not a setting
                     ))
 
                     ###############################################################################
@@ -1454,6 +1457,7 @@ class RfdcBlock(pr.Device):
             bitSize      = 32,
             mode         = 'WO',
             hidden       = True,
+            bulkOpEn     = False, # WO: keep the unread shadow out of WriteAll/LoadConfig when ForceWrite is set
             groups       = ['NoConfig'], # WO action: XRFdc_IntrEnable(0) still sets the common interrupt enable
         ))
 
@@ -1468,6 +1472,7 @@ class RfdcBlock(pr.Device):
             bitSize      = 32,
             mode         = 'WO',
             hidden       = True,
+            bulkOpEn     = False, # WO: keep the unread shadow out of WriteAll/LoadConfig when ForceWrite is set
             groups       = ['NoConfig'], # WO action: the unread shadow (0) is not a setting
         ))
 
@@ -1482,6 +1487,7 @@ class RfdcBlock(pr.Device):
             bitSize      = 32,
             mode         = 'WO',
             hidden       = True,
+            bulkOpEn     = False, # WO: keep the unread shadow out of WriteAll/LoadConfig when ForceWrite is set
             groups       = ['NoConfig'], # WO action: the unread shadow (0) is not a setting
         ))
 
