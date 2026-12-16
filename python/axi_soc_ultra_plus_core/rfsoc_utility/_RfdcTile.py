@@ -385,6 +385,7 @@ class RfdcTile(pr.Device):
                 0x3 : "True",
             },
             hidden       = True,
+            bulkOpEn     = False, # WO: keep the unread shadow out of WriteAll/LoadConfig when ForceWrite is set
             groups       = ['NoConfig'], # WO: the unread shadow (0) would disable the FIFO on LoadConfig
         ))
 
@@ -403,6 +404,7 @@ class RfdcTile(pr.Device):
                     0x3 : "True",
                 },
                 hidden       = True,
+                bulkOpEn     = False, # WO: keep the unread shadow out of WriteAll/LoadConfig when ForceWrite is set
                 groups       = ['NoConfig'], # WO: the unread shadow (0) would disable the FIFO on LoadConfig
             ))
 
@@ -420,6 +422,7 @@ class RfdcTile(pr.Device):
                     0x3 : "True",
                 },
                 hidden       = True,
+                bulkOpEn     = False, # WO: keep the unread shadow out of WriteAll/LoadConfig when ForceWrite is set
                 groups       = ['NoConfig'], # WO: the unread shadow (0) would disable the FIFO on LoadConfig
             ))
 
