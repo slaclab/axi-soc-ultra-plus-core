@@ -112,11 +112,6 @@ class ConfigVariable(pr.RemoteVariable):
         self._recHasValue = False
         self._recSeq      = 0
 
-    def _setDefault(self):
-        # A declared default is not an operator write: keep it out of the replay record
-        super()._setDefault()
-        self._dropRecord()
-
     def _dropRecord(self):
         self._recSeq      = 0
         self._recHasValue = False
@@ -738,19 +733,20 @@ class RfdcBlock(pr.Device):
                 #######################################################################################
                 self.add(ConfigVariable(
                     name         = 'ThresholdClrMode_ThresholdToUpdate',
-                    description  = 'This API function sets the threshold clear mode',
+                    description  = 'Threshold(s) the threshold clear mode applies to. Sent with ThresholdClrMode_ClrMode in one XRFdc_SetThresholdClrMode call, so setting this field alone also applies the current ClrMode (MANUAL_CLR until set)',
                     offset       = 0x08C,
                     bitSize      = 3,
                     bitOffset    = 0,
                     mode         = 'WO',
                     enum         = enumUpdateThreshold,
-                    value        = 0x4, # XRFDC_UPDATE_THRESHOLD_BOTH
-                    groups       = ['NoConfig'], # WO with no read: the unread shadow (0) is not a valid argument
+                    value        = 0x4,   # XRFDC_UPDATE_THRESHOLD_BOTH: a valid argument when only ClrMode is set
+                    bulkOpEn     = False, # The default is an argument, not a setting: keep it out of WriteAll/LoadConfig
+                    groups       = ['NoConfig'], # WO with no read: the shadow is the next argument, not hardware state
                 ))
 
                 self.add(ConfigVariable(
                     name         = 'ThresholdClrMode_ClrMode',
-                    description  = 'This API function sets the threshold clear mode',
+                    description  = 'Threshold clear mode. Sent with ThresholdClrMode_ThresholdToUpdate in one XRFdc_SetThresholdClrMode call, so setting this field alone applies it to the current ThresholdToUpdate (BOTH until set)',
                     offset       = 0x08C,
                     bitSize      = 2,
                     bitOffset    = 8,
@@ -760,8 +756,9 @@ class RfdcBlock(pr.Device):
                         0x1 : "XRFDC_THRESHOLD_CLRMD_MANUAL_CLR", #define XRFDC_THRESHOLD_CLRMD_MANUAL_CLR 0x1U
                         0x2 : "XRFDC_THRESHOLD_CLRMD_AUTO_CLR",   #define XRFDC_THRESHOLD_CLRMD_AUTO_CLR 0x2U
                     },
-                    value        = 0x1, # XRFDC_THRESHOLD_CLRMD_MANUAL_CLR
-                    groups       = ['NoConfig'], # WO with no read: the unread shadow (0) is not a valid argument
+                    value        = 0x1,   # XRFDC_THRESHOLD_CLRMD_MANUAL_CLR: a valid argument when only ThresholdToUpdate is set
+                    bulkOpEn     = False, # The default is an argument, not a setting: keep it out of WriteAll/LoadConfig
+                    groups       = ['NoConfig'], # WO with no read: the shadow is the next argument, not hardware state
                 ))
 
                 #######################################################################################
