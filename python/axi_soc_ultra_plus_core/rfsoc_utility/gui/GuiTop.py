@@ -64,11 +64,11 @@ class GuiTop(Display):
         self.tab = QTabWidget()
         vb.addWidget(self.tab)
 
-        # Live Display (Tab Index=0)
+        # System (Tab Index=0)
         sys = SystemWindow(parent=None, init_channel=Channel)
         self.tab.addTab(sys,'System')
 
-        # Live Display (Tab Index=1)
+        # Debug Tree (Tab Index=1)
         var = DebugTree(parent=None, init_channel=Channel)
         self.tab.addTab(var,'Debug Tree')
 

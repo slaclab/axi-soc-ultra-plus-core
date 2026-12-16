@@ -41,7 +41,7 @@ entity SigToAxiStream is
       FIFO_ADDR_WIDTH_G   : positive := 10;
       AXI_STREAM_CONFIG_G : AxiStreamConfigType);
    port (
-      -- Data to store in ring buffer (dataClk domain)
+      -- Data to stream out as AXI-Stream frames (dataClk domain)
       dataClk         : in  sl;
       dataRst         : in  sl := '0';
       dataValid       : in  sl := '1';

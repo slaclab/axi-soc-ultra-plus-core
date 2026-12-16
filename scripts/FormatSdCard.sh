@@ -12,8 +12,10 @@
 ## Partitions, formats and loads a physical SD card in one step, from the
 ## .linux.tar.gz that BuildYoctoProject.sh produces:
 ##
-##   p1  1 GiB  FAT32, label 'boot', bootable -- BOOT.BIN, image.ub, boot.scr
-##                                               and system.bit are copied here
+##   p1  1 GiB  FAT32, label 'boot', bootable -- BOOT.BIN, image.ub, boot.scr,
+##                                               system.bit and zynqmp_fsbl.elf
+##                                               (plus ip for a SOC_IP_STATIC
+##                                               build) are copied here
 ##   p2  rest   ext4,  label 'root'           -- the application partition,
 ##                                               sized to the rest of the card
 ##
@@ -28,7 +30,8 @@
 ## destroys whatever is on it:
 ##   - the target must be a whole disk, never a partition
 ##   - the target must be either a removable disk on the USB bus, or an
-##     SD/MMC device (/dev/mmcblk*). Fixed/internal disks are refused.
+##     SD card on an SD/MMC host (/dev/mmcblk* whose card type is SD).
+##     Fixed/internal disks, including soldered eMMC, are refused.
 ## Only the interactive confirmation can be skipped, with -y. If your card is
 ## on some reader that these checks refuse, use the manual recipe in
 ## docs/how-to/sd_card_imaging.rst rather than reaching for a bigger hammer.
@@ -52,7 +55,7 @@ function show_help {
    echo "USAGE: $0 [-b BOOT_MB] [-y] [-H] DEVICE LINUX_TARBALL"
    echo " DEVICE         - Whole-disk device node of the SD card, e.g. /dev/sdd"
    echo "                  (not /dev/sdd1). Must be a removable USB disk or an"
-   echo "                  /dev/mmcblk* device. ALL DATA ON IT IS ERASED."
+   echo "                  /dev/mmcblk* SD card (not eMMC). ALL DATA ON IT IS ERASED."
    echo " LINUX_TARBALL  - <full-name>.linux.tar.gz from BuildYoctoProject.sh"
    echo " -b BOOT_MB     - Boot partition size in MiB (default $boot_size_mb)."
    echo "                  The rest of the card becomes the ext4 partition."
@@ -113,7 +116,14 @@ case $boot_size_mb in ''|*[!0-9]*) die "-b must be a whole number of MiB, got '$
 
 case $base in
     mmcblk*)
-        # An SD/MMC host controller only ever presents SD/MMC cards
+        # Soldered eMMC is also mmcblk*, and removable is 0 for SD and eMMC
+        # alike, so ask the MMC core what the card is: SD for an SD card,
+        # MMC for eMMC
+        mmctype=$(cat "/sys/block/$base/device/type" 2>/dev/null || echo unknown)
+        case $mmctype in
+            SD|SDcombo) ;;
+            *) die "$dev is not an SD card (/sys/block/$base/device/type = $mmctype). Refusing to erase it." ;;
+        esac
         ;;
     *)
         removable=$(cat "/sys/block/$base/removable" 2>/dev/null || echo 0)
@@ -239,7 +249,7 @@ sudo mount "${part}1" "$mount_dir"
 mountpoint -q "$mount_dir" || die "Failed to mount ${part}1 on $mount_dir"
 
 echo "Extracting boot images to ${part}1"
-# --strip-components=1 drops the tarball's linux/ prefix so the four boot files
+# --strip-components=1 drops the tarball's linux/ prefix so the boot files
 # land at the root of the partition, which is where the BootROM looks
 sudo tar xfo "$archive_file" --strip-components=1 --directory="$mount_dir"
 # umount below flushes on its own, but syncing here surfaces a late write error

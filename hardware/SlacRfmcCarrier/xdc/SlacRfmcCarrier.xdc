@@ -486,8 +486,8 @@ create_clock -name ethClkP  -period  6.4 [get_ports {ethClkP}]
 # # ADC TILE 224
 # set_property PACKAGE_PIN AP2 [get_ports { adcP[0] }]; # ADC224_T0_CH0_P
 # set_property PACKAGE_PIN AP1 [get_ports { adcN[0] }]; # ADC224_T0_CH0_N
-# set_property PACKAGE_PIN AM2 [get_ports { adcP[1] }]; # ADC224_T2_CH0_P
-# set_property PACKAGE_PIN AM1 [get_ports { adcN[1] }]; # ADC224_T2_CH0_N
+# set_property PACKAGE_PIN AM2 [get_ports { adcP[1] }]; # ADC224_T0_CH2_P
+# set_property PACKAGE_PIN AM1 [get_ports { adcN[1] }]; # ADC224_T0_CH2_N
 
 # # ADC TILE 225
 # set_property PACKAGE_PIN AK2 [get_ports { adcP[2] }]; # ADC225_T1_CH0_P

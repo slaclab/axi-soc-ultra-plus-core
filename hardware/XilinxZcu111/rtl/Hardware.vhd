@@ -84,7 +84,7 @@ begin
          --------------------------
          --       Ports
          --------------------------
-         -- LMK Ports
+         -- I2C0 Ports (TCA6416A IO expander)
          i2c0Scl          => i2cScl(0),
          i2c0Sda          => i2cSda(0),
          --------------------------
@@ -107,7 +107,7 @@ begin
          --------------------------
          --       Ports
          --------------------------
-         -- LMK Ports
+         -- I2C1 Ports (TCA9548A mux, ch5: SC18IS602 I2C-to-SPI bridge to LMK/LMX)
          i2c1Scl          => i2cScl(1),
          i2c1Sda          => i2cSda(1),
          --------------------------

@@ -46,7 +46,7 @@ class LiveDisplay(PyDMFrame):
         self.timePlot.resetAutoRangeY()
         self.freqPlot.resetAutoRangeX()
         self.freqPlot.setMinYRange(-140.0)
-        self.freqPlot.setMaxYRange(0.0)
+        self.freqPlot.setMaxYRange(3.0) # Headroom: a clipped (square wave) input reads up to +2.1 dBFS
 
     def changePlotCh(self, ch):
         # Disable processing on current channel
@@ -128,7 +128,7 @@ class LiveDisplay(PyDMFrame):
             )
         self.freqPlot.setAutoRangeY(False)
         self.freqPlot.setMinYRange(-140.0)
-        self.freqPlot.setMaxYRange(0.0)
+        self.freqPlot.setMaxYRange(3.0) # Headroom: a clipped (square wave) input reads up to +2.1 dBFS
         fl.addWidget(self.freqPlot)
 
         # Show only the selected channel's curves

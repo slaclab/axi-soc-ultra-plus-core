@@ -104,6 +104,11 @@ then
    show_help
 fi
 
+# Make the path arguments absolute: they are used after cd $proj_dir
+xsa=$(realpath -m "$xsa")
+projTop=$(realpath -m "$projTop")
+path=$(realpath -m "$path")
+
 ##############################################################################
 # Generate commonly used local variables
 ##############################################################################
@@ -114,7 +119,7 @@ axi_soc_ultra_plus_core=$(dirname $(readlink -f $0))
 aes_stream_drivers=$(realpath $axi_soc_ultra_plus_core/../aes-stream-drivers)
 hwDir=$axi_soc_ultra_plus_core/hardware/$hwType
 imageDump=${xsa%.*}.linux.tar.gz
-proj_dir=$(realpath "$path/$Name")
+proj_dir=$(realpath -m "$path/$Name")
 
 ##############################################################################
 # Check total buffer size
@@ -207,7 +212,7 @@ echo "$aes_stream_drivers"
 ##############################################################################
 
 # Download the Repo script & Make it executable
-repo_dir=$(realpath "$path/bin")
+repo_dir=$(realpath -m "$path/bin")
 repo="$repo_dir/repo"
 mkdir -p $repo_dir
 if [ ! -f $repo ]
@@ -238,7 +243,7 @@ then
 fi
 
 # Configure if we haven't already, or start from scratch
-if [ ! -d $proj_dir ] || [ $doConfigure -eq 1 ]
+if [ ! -f $proj_dir/.build_stamp ] || [ $doConfigure -eq 1 ]
 then
 
    # Remove older build and start from clean state
@@ -250,11 +255,8 @@ then
 
    # Create the project
    mkdir $proj_dir && cd $proj_dir
-   yes y | repo init -u https://github.com/Xilinx/yocto-manifests.git -b rel-v2026.1
-   repo sync
-
-   # Write out a build stamp with the XSA path
-   echo "$(readlink -f "$xsa")" > $proj_dir/.build_stamp
+   yes y | repo init -u https://github.com/Xilinx/yocto-manifests.git -b rel-v2026.1 || die "repo init failed"
+   repo sync || die "repo sync failed"
 
    # Xilinx environment specific Yocto setup and automation scripts
    BDIR=build source setupsdk > /dev/null
@@ -382,6 +384,9 @@ then
       echo -e "\n#====== > $projTop/shared/Yocto/local.conf < ======#" >> "$proj_dir/build/conf/local.conf"
       cat "$projTop/shared/Yocto/local.conf" >> "$proj_dir/build/conf/local.conf"
    fi
+
+   # Write out a build stamp with the XSA path, only once the configure steps have run
+   echo "$(readlink -f "$xsa")" > $proj_dir/.build_stamp
 else
    # cd to project dir in preparation for build
    cd $proj_dir

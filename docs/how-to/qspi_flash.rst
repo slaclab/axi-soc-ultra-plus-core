@@ -170,7 +170,8 @@ Options:
 - ``-S``: skip ``BOOT.BIN``, which is otherwise always programmed.  It holds
   the FSBL and U-Boot, so it is the part a TFTP network boot needs resident;
   build with ``BuildYoctoProject.sh -m tftp-only`` to get the bitstream-less
-  ``BOOT.BIN`` (under 2 MB) rather than the ~34 MB one.
+  ``BOOT.BIN`` (under 2 MB) rather than the ~34 MB one.  The target wrapper
+  must forward ``-m`` to the core script; see :ref:`TFTP network boot, Step 2 <tftp-boot-modes>`.
 - ``-n``: skip the ``-blank_check -verify`` QA/QC pass, which is **on by
   default**.  ``-verify`` reads the payload back and compares it against the
   image, the only positive proof the dual-parallel addressing put the data
@@ -334,10 +335,14 @@ or switch it to QSPI boot without a power-cycle using XSCT (see
    ``0x1E00000``.  A later build with a changed ``bootcmd``, ``netboot``, or
    ``loadpl_net`` is then silently ignored, and that symptom (board still boots
    the old way after a successful reflash) is far more confusing than the
-   warning it replaced.  To undo one, erase the sector at the U-Boot prompt::
+   warning it replaced.  To undo one, erase both environment copies at the
+   U-Boot prompt.  The build enables ``CONFIG_ENV_REDUNDANT``, so ``saveenv``
+   alternates between ``0x1E00000`` and a redundant copy at ``0x1E80000``
+   (``CONFIG_ENV_OFFSET_REDUND``); erasing only the first leaves U-Boot
+   loading the second::
 
       sf probe 0 0 0
-      sf erase 0x1E00000 0x80000
+      sf erase 0x1E00000 0xC0000
 
    There is a second reason on boards flashed with a bitstream-carrying
    ``BOOT.BIN``: at roughly 34 MB it extends past ``0x1E00000``, so the boot

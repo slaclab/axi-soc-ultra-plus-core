@@ -950,7 +950,8 @@ class RfdcBlock(pr.Device):
                             bitSize      = 32,
                             mode         = 'RW',
                             number       = 4,
-                            stride       = 4)
+                            stride       = 4,
+                            groups       = ['NoConfig']) # RW, but a write turns the override on: LoadConfig would pin the saved read-back
 
                     self.addNodes(ConfigVariable,
                         name         = 'CAL_BLOCK_OCB2_Coeff', # XRFDC_CAL_BLOCK_OCB2	Offset Calibration Block (Foreground)
@@ -959,7 +960,8 @@ class RfdcBlock(pr.Device):
                         bitSize      = 32,
                         mode         = 'RW',
                         number       = 4,
-                        stride       = 4)
+                        stride       = 4,
+                        groups       = ['NoConfig']) # RW, but a write turns the override on: LoadConfig would pin the saved read-back
 
                     self.addNodes(ConfigVariable,
                         name         = 'CAL_BLOCK_GCB_Coeff', # XRFDC_CAL_BLOCK_GCB	Gain Calibration Block (Background)
@@ -968,7 +970,8 @@ class RfdcBlock(pr.Device):
                         bitSize      = 32,
                         mode         = 'RW',
                         number       = 4,
-                        stride       = 4)
+                        stride       = 4,
+                        groups       = ['NoConfig']) # RW, but a write turns the override on: LoadConfig would pin the saved read-back
 
                     self.addNodes(ConfigVariable,
                         name         = 'CAL_BLOCK_TSCB_Coeff', # XRFDC_CAL_BLOCK_TSCB	Time Skew Calibration Block (Background)
@@ -977,7 +980,8 @@ class RfdcBlock(pr.Device):
                         bitSize      = 32,
                         mode         = 'RW',
                         number       = 8,
-                        stride       = 4)
+                        stride       = 4,
+                        groups       = ['NoConfig']) # RW, but a write turns the override on: LoadConfig would pin the saved read-back
 
                     #######################################################################################
                     # https://docs.amd.com/r/en-US/pg269-rf-data-converter/struct-XRFdc_Cal_Freeze_Settings
@@ -1122,8 +1126,8 @@ class RfdcBlock(pr.Device):
             ))
 
         #######################################################################################
-        # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_SetDataPathMode-Gen-3/DFE
-        # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_GetDataPathMode-Gen-3/DFE
+        # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_SetIMRPassMode-Gen-3/DFE
+        # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_GetIMRPassMode-Gen-3/DFE
         #######################################################################################
         if not isAdc and gen3:
             self.add(ConfigVariable(
@@ -1283,7 +1287,7 @@ class RfdcBlock(pr.Device):
                         mode         = 'RW',
                     ))
 
-            # Adding the DSA device
+            # Adding the PwrModeSettings device
             self.add(PwrModeSettings())
 
         #######################################################################################
@@ -1317,7 +1321,7 @@ class RfdcBlock(pr.Device):
         # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_GetDataWidth
         #######################################################################################
         #######################################################################################
-        # The reason why FabClkFreq variable is commented out is because it always returns 0.0
+        # The reason why DataWidth variable is commented out is because it always returns 0
         # It was returns zeros because ADCTile_Config[Tile_Id].ADCBlock_Digital_Config[Block_Id].DataWidth
         # and DACTile_Config[Tile_Id].DACBlock_Digital_Config[Block_Id].DataWidth is never set by the driver
         #######################################################################################
@@ -1446,6 +1450,7 @@ class RfdcBlock(pr.Device):
             bitSize      = 32,
             mode         = 'WO',
             hidden       = True,
+            groups       = ['NoConfig'], # WO action: XRFdc_IntrEnable(0) still sets the common interrupt enable
         ))
 
         #######################################################################################
@@ -1459,6 +1464,7 @@ class RfdcBlock(pr.Device):
             bitSize      = 32,
             mode         = 'WO',
             hidden       = True,
+            groups       = ['NoConfig'], # WO action: the unread shadow (0) is not a setting
         ))
 
         #######################################################################################
@@ -1472,6 +1478,7 @@ class RfdcBlock(pr.Device):
             bitSize      = 32,
             mode         = 'WO',
             hidden       = True,
+            groups       = ['NoConfig'], # WO action: the unread shadow (0) is not a setting
         ))
 
         #######################################################################################

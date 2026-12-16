@@ -194,7 +194,8 @@ it invokes ``sudo`` itself for the steps that need root.
 Before doing anything, the script requires positive evidence that the
 target is removable media.  It refuses to continue unless the device is
 a whole disk **and** either a removable disk on the USB bus or an
-``/dev/mmcblk*`` SD/MMC device.  A fixed internal or external disk is
+``/dev/mmcblk*`` device whose card type is SD.  A fixed internal or
+external disk, including soldered eMMC (also ``/dev/mmcblk*``), is
 rejected on that basis, which is what stops a one-letter typo from
 reformatting a system or data drive.  These checks cannot be bypassed;
 ``-y`` skips only the interactive confirmation, for scripted use.
@@ -350,6 +351,10 @@ Step 4: copy the boot images to the boot partition
    sudo cp firmware/build/YoctoProjects/<your-target-dir>/linux/BOOT.BIN   boot/.
    sudo cp firmware/build/YoctoProjects/<your-target-dir>/linux/image.ub   boot/.
    sudo cp firmware/build/YoctoProjects/<your-target-dir>/linux/boot.scr   boot/.
+   # Only present when SOC_IP_STATIC was set at build time
+   if [ -f firmware/build/YoctoProjects/<your-target-dir>/linux/ip ]; then
+      sudo cp firmware/build/YoctoProjects/<your-target-dir>/linux/ip boot/.
+   fi
    sudo sync -f boot/
    sudo umount boot
 
