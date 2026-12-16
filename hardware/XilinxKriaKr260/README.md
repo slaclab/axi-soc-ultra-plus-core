@@ -41,8 +41,9 @@ Build with the target's `BuildYoctoProject`, then on a Linux host:
 scripts/FormatSdCard.sh /dev/sdX <target>.linux.tar.gz
 ```
 
-The card holds `BOOT.BIN`, `boot.scr`, `image.ub` and `system.bit` on the
-`boot` partition. `BOOT.BIN` on the card is ignored: the board boots from QSPI.
+The card holds `BOOT.BIN`, `boot.scr`, `image.ub`, `system.bit` and
+`zynqmp_fsbl.elf` (plus `ip` for a `SOC_IP_STATIC` build) on the `boot`
+partition. `BOOT.BIN` on the card is ignored: the board boots from QSPI.
 
 ## Installing BOOT.BIN in QSPI
 
