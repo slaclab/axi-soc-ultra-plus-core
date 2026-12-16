@@ -427,8 +427,8 @@ fi
 ##############################################################################
 
 case "$flashType" in
-   *dual_parallel*|*dual_stacked*) useDensity=1;;
-   *)                              useDensity=$densitySet;;
+   *dual_parallel*|*dual_stacked*) useDensity=1;           numDevices=2;;
+   *)                              useDensity=$densitySet; numDevices=1;;
 esac
 
 ##############################################################################
@@ -491,7 +491,7 @@ function flash_image {
 echo "########################################################################"
 echo "Flash type: $flashType"
 if [ "$useDensity" -eq 1 ]; then
-   echo "Flash density: $density Mbit per device ($((density / 4)) MB total)"
+   echo "Flash density: $density Mbit per device ($((density * numDevices / 8)) MB total)"
 fi
 echo "FSBL: $(basename "$fsbl") ($fsblSource)"
 echo "JTAG target: ${armDapTarget:-<program_flash default>}"
