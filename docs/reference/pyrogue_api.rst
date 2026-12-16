@@ -254,7 +254,9 @@ behave as follows:
 
   - the FabClkOutDiv, PwrModeSettings, calibration coefficient override,
     DisableFreezePin, FreezeCalibration and DACVOP settings. DACVOP and the calibration
-    coefficients are not saved or loaded by ``SaveConfig`` / ``LoadConfig``.
+    coefficients are not saved or loaded by ``SaveConfig`` / ``LoadConfig``. A
+    ``DisableCoefficientsOverride`` write forgets the written coefficients of that
+    calibration block, so a restart does not turn its override back on.
   - the threshold clear mode words
   - an external ClockSource
   - the QMC phase settings of blocks that are not an IQ pair
