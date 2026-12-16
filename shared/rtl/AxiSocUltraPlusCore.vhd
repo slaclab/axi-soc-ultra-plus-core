@@ -174,6 +174,9 @@ begin
 
    SIM_CPU : if (ROGUE_SIM_EN_G) generate
 
+      pmuErrorToPl <= (others => '0');
+      fanEnableL   <= '0';
+
       -- Generate local 250 MHz clock
       U_dmaClock : entity surf.ClkRst
          generic map (
