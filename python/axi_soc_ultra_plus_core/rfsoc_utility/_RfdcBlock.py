@@ -673,9 +673,12 @@ class RfdcBlock(pr.Device):
         ))
 
         #######################################################################################
-        # XRFdc_GetFabWrVldWordsObs appears to always return XRFDC_FAILURE
+        # Left out of the tree. XRFdc_GetFabWrVldWordsObs works on a Gen3 ADC block with the
+        # digital path enabled (the same guards as XRFdc_GetFabRdVldWordsObs, which serves
+        # FabRdVldWordsObs below); it fails on Gen1/2 and on a DAC block, where an earlier
+        # version created this variable. Restore it with the gen3 and isAdc gate.
         #######################################################################################
-#        if gen3:
+#        if gen3 and isAdc:
 #            #######################################################################################
 #            # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_GetFabWrVldWordsObs-Gen-3/DFE
 #            #######################################################################################
