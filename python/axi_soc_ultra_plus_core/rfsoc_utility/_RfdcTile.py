@@ -797,19 +797,14 @@ class RfdcTile(pr.Device):
         #######################################################################################
         # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_GetFabClkFreq
         #######################################################################################
-        #######################################################################################
-        # The reason why FabClkFreq variable is commented out is because it always returns 0.0
-        # It was returns zeros because InstancePtr->RFdc_Config.ADCTile_Config[Tile_Id].FabClkFreq
-        # and InstancePtr->RFdc_Config.DACTile_Config[Tile_Id].FabClkFreq is never set by the driver
-        #######################################################################################
-#        self.add(pr.RemoteVariable(
-#            name         = 'FabClkFreq',
-#            description  = 'Returns the PL clock frequency',
-#            offset       = 0x098,
-#            bitSize      = 64,
-#            mode         = 'RO',
-#            base         = pr.Double,
-#        ))
+        self.add(pr.RemoteVariable(
+            name         = 'FabClkFreq',
+            description  = 'Returns the PL clock frequency',
+            offset       = 0x098,
+            bitSize      = 64,
+            mode         = 'RO',
+            base         = pr.Double,
+        ))
 
         #######################################################################################
         # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_CheckBlockEnabled
