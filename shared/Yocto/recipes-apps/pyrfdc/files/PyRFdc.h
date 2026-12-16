@@ -161,9 +161,10 @@ inline WriteGateInfo WriteInfo(WriteKind kind, WriteScope scope, int type, const
 }
 
 //! True when a mixer or QMC commit must issue XRFdc_UpdateEvent. XRFdc_UpdateEvent
-//! applies only the Tile and Slice event sources and rejects the others. With
-//! the Immediate source the Set call already takes effect, and with SYSREF, PL
-//! or MARKER the new values apply at the next event the application issues, so
+//! rejects the SYSREF, PL and MARKER event sources. With the Immediate source the
+//! Set call already takes effect (and XRFdc_UpdateEvent would issue the tile-wide
+//! update, also committing sibling blocks staged with a Tile source); with SYSREF,
+//! PL or MARKER the new values apply at the next event the application issues, so
 //! the commit programs the settings and leaves the staged event source alone.
 inline bool CommitNeedsUpdateEvent(uint32_t eventSource) {
     return (eventSource == XRFDC_EVNT_SRC_TILE) || (eventSource == XRFDC_EVNT_SRC_SLICE);
