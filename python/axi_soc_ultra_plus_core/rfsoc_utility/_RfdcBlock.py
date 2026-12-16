@@ -112,6 +112,11 @@ class ConfigVariable(pr.RemoteVariable):
         self._recHasValue = False
         self._recSeq      = 0
 
+    def _setDefault(self):
+        # A declared default is not an operator write: keep it out of the replay record
+        super()._setDefault()
+        self._dropRecord()
+
     def _dropRecord(self):
         self._recSeq      = 0
         self._recHasValue = False
@@ -739,6 +744,7 @@ class RfdcBlock(pr.Device):
                     bitOffset    = 0,
                     mode         = 'WO',
                     enum         = enumUpdateThreshold,
+                    value        = 0x4, # XRFDC_UPDATE_THRESHOLD_BOTH
                     groups       = ['NoConfig'], # WO with no read: the unread shadow (0) is not a valid argument
                 ))
 
@@ -754,6 +760,7 @@ class RfdcBlock(pr.Device):
                         0x1 : "XRFDC_THRESHOLD_CLRMD_MANUAL_CLR", #define XRFDC_THRESHOLD_CLRMD_MANUAL_CLR 0x1U
                         0x2 : "XRFDC_THRESHOLD_CLRMD_AUTO_CLR",   #define XRFDC_THRESHOLD_CLRMD_AUTO_CLR 0x2U
                     },
+                    value        = 0x1, # XRFDC_THRESHOLD_CLRMD_MANUAL_CLR
                     groups       = ['NoConfig'], # WO with no read: the unread shadow (0) is not a valid argument
                 ))
 
