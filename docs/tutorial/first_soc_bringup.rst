@@ -338,6 +338,8 @@ its FAT32 boot partition on ``/dev/sdd1``:
    # Only present when SOC_IP_STATIC was set at build time
    if [ -f firmware/build/YoctoProjects/<your-target-dir>/linux/ip ]; then
       sudo cp firmware/build/YoctoProjects/<your-target-dir>/linux/ip boot/
+   else
+      sudo rm -f boot/ip
    fi
    sudo sync -f boot/
    sudo umount boot
