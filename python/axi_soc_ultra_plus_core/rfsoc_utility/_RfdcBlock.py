@@ -165,23 +165,65 @@ class ConfigVariable(pr.RemoteVariable):
         return self._recValue if self._recHasValue else self.value()
 
 #######################################################################################
+# CoeffOverrideDisable is the DisableCoefficientsOverride action word. A write of a
+# calibration block (0 OCB1, 1 OCB2, 2 GCB, 3 TSCB, as XRFDC_CAL_BLOCK_*) hands that
+# block back to the background calibration, so the records of its CAL_BLOCK_*_Coeff
+# array are dropped: a restart would otherwise replay them, and XRFdc_SetCalCoefficients
+# turns the override back on. Every element is dropped, because a replay of any one of
+# them rewrites the whole array. A write that raises keeps the records; on Gen1/2 the
+# OCB1 array does not exist and the driver refuses that block.
+#######################################################################################
+class CoeffOverrideDisable(pr.RemoteVariable):
+    ARRAYS = {
+        0 : 'CAL_BLOCK_OCB1_Coeff',
+        1 : 'CAL_BLOCK_OCB2_Coeff',
+        2 : 'CAL_BLOCK_GCB_Coeff',
+        3 : 'CAL_BLOCK_TSCB_Coeff',
+    }
+
+    def _dropCoefficients(self, value):
+        prefix = self.ARRAYS.get(int(value))
+        if prefix is None or not _enabled(self.parent):
+            return
+        for name, var in self.parent.variables.items():
+            if name.split('[')[0] == prefix and isinstance(var, ConfigVariable):
+                var._dropRecord()
+
+    # Same signatures and pr.expose as RemoteVariable, so a VirtualClient (the GUI)
+    # still sees set() and post() on this variable
+    @pr.expose
+    def set(self, value, *, index=-1, write=True, verify=True, wait=None, check=None):
+        ret = super().set(value, index=index, write=write, verify=verify, wait=wait, check=check)
+        if write:
+            self._dropCoefficients(value)
+        return ret
+
+    @pr.expose
+    def post(self, value, *, index=-1):
+        ret = super().post(value, index=index)
+        self._dropCoefficients(value)
+        return ret
+
+#######################################################################################
 # recordCommit is the function of the Mixer, QMC and PllConfig commit commands. It
 # records an operator commit so a restart can re-apply exactly what was committed:
-# every ConfigVariable of the group is snapshotted (the value the operator wrote, or the
-# staging word the commit is about to program for a field never written), the commit
-# word is written, and the snapshot is stored only when that write returned without an
-# error, the group is enabled and the Rfdc IgnoreMetalError debug setting is off (a
-# driver error is then swallowed). A commit under IgnoreMetalError on an enabled group
-# cannot be confirmed, so it drops the earlier snapshot and a restart treats the group
-# as never committed. A commit under a disabled group and a commit that raises keep the
-# earlier snapshot. The restart sequence in Rfdc writes the snapshot back and writes the
-# commit word with RemoteCommand.set, which does not come back through here.
+# every ConfigVariable of the group is snapshotted as the staging word the commit is
+# about to program (read back from PyRFdc, not the value last written: a restart or a
+# RefreshStaging reloads the staging from the hardware, so a value staged and never
+# committed may no longer be there), the commit word is written, and the snapshot is
+# stored only when that write returned without an error, the group is enabled and the
+# Rfdc IgnoreMetalError debug setting is off (a driver error is then swallowed). A
+# commit under IgnoreMetalError on an enabled group cannot be confirmed, so it drops
+# the earlier snapshot and a restart treats the group as never committed. A commit
+# under a disabled group and a commit that raises keep the earlier snapshot. The
+# restart sequence in Rfdc writes the snapshot back and writes the commit word with
+# RemoteCommand.set, which does not come back through here.
 #######################################################################################
 def recordCommit(group, cmd):
     snapshot = {}
     for name, var in group.variables.items():
         if isinstance(var, ConfigVariable):
-            snapshot[name] = var.replayValue() if var.isRecorded() else var.get(read=True)
+            snapshot[name] = var.get(read=True)
     cmd.set(1)
     if not _enabled(group):
         return
@@ -673,9 +715,12 @@ class RfdcBlock(pr.Device):
         ))
 
         #######################################################################################
-        # XRFdc_GetFabWrVldWordsObs appears to always return XRFDC_FAILURE
+        # Left out of the tree. XRFdc_GetFabWrVldWordsObs works on a Gen3 ADC block with the
+        # digital path enabled (the same guards as XRFdc_GetFabRdVldWordsObs, which serves
+        # FabRdVldWordsObs below); it fails on Gen1/2 and on a DAC block, where an earlier
+        # version created this variable. Restore it with the gen3 and isAdc gate.
         #######################################################################################
-#        if gen3:
+#        if gen3 and isAdc:
 #            #######################################################################################
 #            # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_GetFabWrVldWordsObs-Gen-3/DFE
 #            #######################################################################################
@@ -933,7 +978,7 @@ class RfdcBlock(pr.Device):
                     ###############################################################################
                     # https://docs.amd.com/r/en-US/pg269-rf-data-converter/XRFdc_DisableCoefficientsOverride
                     ###############################################################################
-                    self.add(pr.RemoteVariable(
+                    self.add(CoeffOverrideDisable(
                         name         = 'DisableCoefficientsOverride',
                         description  = 'This API function disables the coefficient override for the selected block.',
                         offset       = 0x0C8,

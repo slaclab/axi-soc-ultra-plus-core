@@ -52,12 +52,16 @@
 ##    From the resulting JTAG-loaded U-Boot prompt, drive the actual SD write
 ##    over the serial console:
 ##      setenv serverip 10.0.0.1
+##      run netdhcp
 ##      mmc dev 0 && mmc rescan
 ##      tftpboot 0x10000000 BOOT.BIN
 ##      fatwrite mmc 0:1 0x10000000 BOOT.BIN ${filesize}
 ##      tftpboot 0x10000000 image.ub
 ##      fatwrite mmc 0:1 0x10000000 image.ub ${filesize}
 ##      reset
+##    The JTAG-loaded U-Boot starts with an empty ipaddr, so `run netdhcp`
+##    gets one by DHCP and keeps the serverip set above (a site without DHCP
+##    sets ipaddr and netmask instead).
 ##    `fatwrite mmc 0:1` is the FAT-partition, filename-addressed write
 ##    primitive -- it mirrors the read-side `fatload` the distro-boot script
 ##    already uses. Never use raw `mmc write`: it targets absolute LBA

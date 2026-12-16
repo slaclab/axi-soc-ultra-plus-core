@@ -103,10 +103,12 @@ flash.
 
    # Define default parameters for QSPI
    # -flash_density is the per-device density in Mbit and is required
-   # for the dual_parallel and dual_stacked configurations
+   # for the dual_parallel and dual_stacked configurations. Use the -d value
+   # from the table above: 2048 for the 2 x 256 MB boards, 512 for the
+   # ZCU102 and TE0835 (512 cannot reach image.ub on the 2 x 256 MB boards)
    default_parameter="\
    -flash_type qspi-x8-dual_parallel \
-   -flash_density 512 \
+   -flash_density <-d value from the table above> \
    -fsbl linux/zynqmp_fsbl.elf \
    -blank_check -verify"
 
@@ -292,10 +294,12 @@ finishes.
 
 .. tip::
 
-   If the boot mode step fails with
-   ``no targets found with "name =~ "*PSU*""`` and the available target is
-   ``whole scan chain (DR shift through all zeroes)``, no device is answering
-   on the JTAG chain: the board is powered off, held in reset, or miscabled.
+   If the boot mode step prints ``PSU target did not appear within 30 s``,
+   lists only ``whole scan chain (DR shift through all zeroes)`` as the
+   available target, and fails with ``PSU target unavailable``, no device is
+   answering on the JTAG chain: the board is powered off, held in reset, or
+   miscabled.  (Typed by hand, the same condition reports
+   ``no targets found with "name =~ "*PSU*""``.)
    Check it directly with::
 
       xsdb -eval 'connect; after 4000; jtag targets'

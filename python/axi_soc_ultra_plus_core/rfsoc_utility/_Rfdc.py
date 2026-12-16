@@ -1230,13 +1230,14 @@ class Rfdc(pr.Device):
     # clock to the ADC tiles that run from it, so its restart comes before theirs). A PLL
     # commit restarts the tile (a DynamicPLLConfig), so it is written only when the
     # hardware differs from the committed snapshot: the clock source exactly, the
-    # reference clock within 1e-3 MHz and the sample rate within 1e-3 MSPS. The sample
-    # rate is the one the driver reports for the first enabled block, not
-    # PllStatus.SampleRate, because that register can stay stale after a half rate
-    # commit followed by a restart. The three fields are written from the snapshot and
-    # then the commit word, which PyRFdc runs as a prechecked restart, and then a
-    # StartUp of the same tile (see _pllStartUp). Returns True when any commit was
-    # attempted, so the caller waits for every tile again.
+    # reference clock within 1e-3 MHz and the sample rate within 1e-3 MSPS of the rate
+    # the commit reached (see _recordPllRate). The sample rate is the one the driver
+    # reports for the first enabled block, not PllStatus.SampleRate, because that
+    # register can stay stale after a half rate commit followed by a restart. The three
+    # fields are written from the snapshot and then the commit word, which PyRFdc runs
+    # as a prechecked restart, and then a StartUp of the same tile (see _pllStartUp).
+    # Returns True when any commit was attempted, so the caller waits for every tile
+    # again.
     def _applyPll(self, targets, errors):
         attempted = False
         for key in sorted(targets, key=lambda k: (k[0], k[1])):
@@ -1259,7 +1260,7 @@ class Rfdc(pr.Device):
                     continue
                 same = (int(tile.PllStatus.ClockSource.get(read=True)) == int(snap['ClockSource'])
                         and abs(float(tile.PllStatus.RefClkFreq.get(read=True)) - float(snap['RefClkFreq'])) <= 1e-3
-                        and abs(rate - float(snap['SampleRate'])) <= 1e-3)
+                        and abs(rate - self._pllTargetRate(pll, snap)) <= 1e-3)
                 if same:
                     self._note(label, 'pll', 'skipped: PLL already at the committed value', quiet=True)
                     continue
@@ -1267,10 +1268,32 @@ class Rfdc(pr.Device):
                 self._writeFields(pll, snap)
                 pll.PllConfigUpdate.set(1)
                 self._pllStartUp(tile)
+                self._recordPllRate(pll)
                 self._note(label, 'pll', 'committed')
             except Exception as e:
                 errors.append((key, f'ApplyConfig {label} PllConfig: {self._firstLine(e)}'))
         return attempted
+
+    # The sample rate the driver reached for the committed PLL. XRFdc_DynamicPLLConfig
+    # picks the closest integer dividers, so a requested rate that is not an exact
+    # divider ratio of the reference is not hit exactly, and comparing the hardware
+    # with the requested rate would commit the PLL again on every write-back. PyRFdc
+    # reloads the PllConfig staging from XRFdc_GetPLLConfig after the commit, so its
+    # SampleRate then holds the reached rate (or the requested one when the staging
+    # was not refreshed). It is stored with the snapshot sequence, so a newer commit
+    # or a dropped snapshot invalidates it; the snapshot keeps the requested rate,
+    # which the driver maps to the same dividers when it is replayed.
+    @staticmethod
+    def _recordPllRate(pll):
+        if pll._commitSnapshot is not None:
+            pll._commitRate = (pll._commitSeq, float(pll.SampleRate.get(read=True)))
+
+    @staticmethod
+    def _pllTargetRate(pll, snap):
+        rec = getattr(pll, '_commitRate', None)
+        if rec is not None and rec[0] == pll._commitSeq:
+            return rec[1]
+        return float(snap['SampleRate'])
 
     # The StartUp that follows every successful PLL commit: a prechecked restart of the
     # tile from state 1 to state 15, settings kept. The commit is a live reprogram that
@@ -1299,6 +1322,7 @@ class Rfdc(pr.Device):
         def commit():
             rfsoc_utility.recordCommit(pll, cmd)
             self._pllStartUp(tile)
+            self._recordPllRate(pll)
         self._runSequence(f'{pll.path}.PllConfigUpdate', 'StartUp', [commit], [self._tileKey(tile)], apply=True)
 
     # After a PLL commit the restarted tiles may have knocked others: wait for every
@@ -1968,6 +1992,12 @@ class Rfdc(pr.Device):
     @pr.expose
     def Init(self):
         print( f'{self.path}: Initialize RFDC')
+
+        # Refuse a disabled device first: it issues no read, so the ConfigStatus check
+        # below would test a stale shadow (0, NotLoaded, if it was never read) and blame
+        # the config ROM. Same refusal as _runSequence.
+        if self.enable.value() is not True:
+            raise RuntimeError(f'{self.path}.Init refused: {self.path} is not enabled, so no tile would be restarted')
 
         # Refuse to run on a bad config: PyRFdc never calls XRFdc_CfgInitialize
         # unless the PYRFDC_CONFIG ROM validated, so every reset command below

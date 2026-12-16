@@ -254,7 +254,9 @@ behave as follows:
 
   - the FabClkOutDiv, PwrModeSettings, calibration coefficient override,
     DisableFreezePin, FreezeCalibration and DACVOP settings. DACVOP and the calibration
-    coefficients are not saved or loaded by ``SaveConfig`` / ``LoadConfig``.
+    coefficients are not saved or loaded by ``SaveConfig`` / ``LoadConfig``. A
+    ``DisableCoefficientsOverride`` write forgets the written coefficients of that
+    calibration block, so a restart does not turn its override back on.
   - the threshold clear mode words
   - an external ClockSource
   - the QMC phase settings of blocks that are not an IQ pair
@@ -369,6 +371,7 @@ that the application ``Root.__init__`` adds (``127.0.0.1``, port ``zmqSrvPort``,
 The ``axi_soc_ultra_plus_core.rfsoc_utility.pydm`` subpackage contains only ``runPyDM``.
 The display panels live in ``axi_soc_ultra_plus_core.rfsoc_utility.gui``: ``GuiTop`` has
 System, Debug Tree, ADC Waveforms and DAC Waveforms tabs, the waveform tabs being
-``LiveDisplay`` panels of the ``RingBufferProcessor`` data. They are board-agnostic (the
+``LiveDisplay`` panels of the ``RingBufferProcessor`` data. A waveform tab is left out
+when its channel count (``numAdcCh`` or ``numDacCh``) is 0. They are board-agnostic (the
 channel counts come from ``numAdcCh`` and ``numDacCh``) and reused across every
 ``Simple-*-Example`` application.

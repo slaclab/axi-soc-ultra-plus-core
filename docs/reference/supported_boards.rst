@@ -45,20 +45,21 @@ The following application repos target different Xilinx Zynq UltraScale+ SoC boa
      - xczu49dr-ffvf1760-2-e
      - SimpleZcu216Example
      - Pending verification
-   * - `Simple-ZCU670-Example <https://github.com/slaclab/Simple-ZCU670-Example>`_
+   * - ``Simple-ZCU670-Example``
      - Xilinx ZCU670
      - xczu67dr-fsve1156-2-i
      - SimpleZcu670Example
-     - Pending verification
-   * - `Simple-SLAC-rfmc-carrier-example <https://github.com/slaclab/Simple-SLAC-rfmc-carrier-example>`_
+     - Pending verification; SLAC-internal repo
+   * - ``Simple-SLAC-rfmc-carrier-example``
      - SLAC RFMC carrier
      - xczu48dr-ffvg1517-2-e
      - SimpleSlacRfmcCarrierExample
-     - Pending verification
+     - Pending verification; SLAC-internal repo
 
 The ``hardware/TrenzTe0835`` and ``hardware/XilinxKriaKr260`` board directories have no
-public ``Simple-*-Example`` repo.  For the KR260 boot chain and QSPI slot layout, see
-``hardware/XilinxKriaKr260/README.md``.
+public ``Simple-*-Example`` repo, and the ZCU670 and SLAC RFMC carrier example repos are
+SLAC-internal (not publicly accessible).  For the KR260 boot chain and QSPI slot layout,
+see ``hardware/XilinxKriaKr260/README.md``.
 
 Finding the target directory name
 ---------------------------------

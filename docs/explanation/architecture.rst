@@ -7,6 +7,13 @@ SSR gearboxes, ring-buffer IP, and signal-generator IP) that every ``Simple-*-Ex
 application repo builds upon. Readers looking for per-board details should consult
 :doc:`../reference/supported_boards` and each application repo's own documentation.
 
+The application-level blocks, clock rates and constraints below are those of the RFSoC 4x2
+reference application (``Simple-rfsoc-4x2-Example``). The other RFSoC examples follow the
+same structure with their own ``RfDataConverter`` clock rates (``dspClk`` is 256 MHz on the
+ZCU111 and 156.25 MHz on the ZCU216, for example). The non-RFSoC examples
+(``Simple-Kria-Kv260-Example``, ``Simple-ZCU102-Example``) have no ``RfDataConverter``,
+top-level crossbar or ``AppPkg.vhd``.
+
 System overview
 ---------------
 
