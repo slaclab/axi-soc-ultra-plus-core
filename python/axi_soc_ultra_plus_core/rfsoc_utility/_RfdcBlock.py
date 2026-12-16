@@ -278,22 +278,27 @@ class RfdcBlock(pr.Device):
                     mode         = 'RO',
                 ))
 
-                self.add(pr.RemoteVariable(
-                    name         = 'DecimationFactor' if isAdc else 'InterpolationFactor',
-                    offset       = 0x008,
-                    bitSize      = 4,
-                    bitOffset    = 12,
-                    mode         = 'RO',
-                ))
+                # XRFdc_GetBlockStatus packs the factor into 4 bits, but a Gen3 factor of 16X
+                # and above is 6 bits and spills into the next field. On Gen3 read the block
+                # DecimationFactor/InterpolationFactor and Mixer.MixerMode instead.
+                if not gen3:
 
-                self.add(pr.RemoteVariable(
-                    name         = 'MixerMode' if isAdc else 'AdderStatus',
-                    offset       = 0x008,
-                    bitSize      = 4,
-                    bitOffset    = 16,
-                    mode         = 'RO',
-                    enum         = enumMixedMode if isAdc else None,
-                ))
+                    self.add(pr.RemoteVariable(
+                        name         = 'DecimationFactor' if isAdc else 'InterpolationFactor',
+                        offset       = 0x008,
+                        bitSize      = 4,
+                        bitOffset    = 12,
+                        mode         = 'RO',
+                    ))
+
+                    self.add(pr.RemoteVariable(
+                        name         = 'MixerMode' if isAdc else 'AdderStatus',
+                        offset       = 0x008,
+                        bitSize      = 4,
+                        bitOffset    = 16,
+                        mode         = 'RO',
+                        enum         = enumMixedMode if isAdc else None,
+                    ))
 
                 if not isAdc:
 
