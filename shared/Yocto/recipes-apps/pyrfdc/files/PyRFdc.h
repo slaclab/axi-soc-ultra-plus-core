@@ -481,9 +481,9 @@ inline WriteGateInfo ClassifyWrite(uint32_t addr) {
     return none;
 }
 
-//! Memory interface Emlator device
-/** This memory will respond to transactions, emilator hardware by responding to read
- * and write transactions.
+//! Rogue memory slave for the RF data converter
+/** Serves rogue read and write transactions by calling the Xilinx XRFdc driver
+ * functions on the RFDC tiles and blocks.
  */
 class PyRFdc : public rogue::interfaces::memory::Slave {
     //! Log
