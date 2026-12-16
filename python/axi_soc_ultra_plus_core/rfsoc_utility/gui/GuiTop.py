@@ -72,15 +72,18 @@ class GuiTop(Display):
         var = DebugTree(parent=None, init_channel=Channel)
         self.tab.addTab(var,'Debug Tree')
 
-        # ADC Live Display (Tab Index=2)
-        adcDisplay = gui.LiveDisplay(parent=None, init_channel=Channel, dispType='Adc', numCh=self.numAdcCh)
-        self.tab.addTab(adcDisplay,'ADC Waveforms')
+        # ADC Live Display (Tab Index=2), only when the application has ADC ring buffers
+        if self.numAdcCh > 0:
+            adcDisplay = gui.LiveDisplay(parent=None, init_channel=Channel, dispType='Adc', numCh=self.numAdcCh)
+            self.tab.addTab(adcDisplay,'ADC Waveforms')
 
-        # DAC Live Display (Tab Index=3)
-        dacDisplay = gui.LiveDisplay(parent=None, init_channel=Channel, dispType='Dac', numCh=self.numDacCh)
-        self.tab.addTab(dacDisplay,'DAC Waveforms')
+        # DAC Live Display (Tab Index=3, or 2 without ADC ring buffers), only when the
+        # application has DAC ring buffers
+        if self.numDacCh > 0:
+            dacDisplay = gui.LiveDisplay(parent=None, init_channel=Channel, dispType='Dac', numCh=self.numDacCh)
+            self.tab.addTab(dacDisplay,'DAC Waveforms')
 
-        # Set the default Tab view
+        # Set the default Tab view (the first waveform tab; ignored when there is none)
         self.tab.setCurrentIndex(2)
 
         # Resize the window
