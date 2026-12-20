@@ -37,7 +37,11 @@ class RfdcCalFreeze(pr.Device):
     since the calibration drifts when it has no signal to train on. With the
     defaults (Window 15, HoldOff 1) and a 307.2 MHz DSP clock a window is
     106.7 us, so a channel freezes 107 to 213 us after its input drops below
-    -40 dBFS.
+    the Threshold level. The default Threshold of 416 matches a -40 dBFS tone
+    on the I/Q samples (I/Q mode). In real mode, and for a real input
+    converted to I/Q by the DDC, a -40 dBFS input gives a mean of about 208,
+    so the default only freezes below about -34 dBFS; set Threshold to about
+    208 there.
 
     The RF-ADC honours the freeze pin only while the PS driver's
     Calibration.DisableFreezePin of the block is 0 (its default).

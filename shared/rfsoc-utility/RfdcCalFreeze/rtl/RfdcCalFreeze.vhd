@@ -68,7 +68,11 @@
 --    while there is signal to train on and is held while the input is absent,
 --    which is when it would drift. With the defaults (Window 15, HoldOff 1,
 --    307.2 MHz) a channel freezes 107 to 213 us after its input drops below
---    -40 dBFS and releases within 213 us of the input returning.
+--    the Threshold level and releases within 213 us of the input returning.
+--    The default Threshold of 416 matches a -40 dBFS tone on the I/Q samples
+--    (I/Q mode). In real mode, and for a real input converted to I/Q by the
+--    DDC, a -40 dBFS input gives a mean of about 208, so the default only
+--    freezes below about -34 dBFS; set Threshold to about 208 there.
 --
 --    The signal detector pipeline is: |x| of every sample of the clock, an
 --    adder tree of log2 levels down to one magnitude per clock, a window
