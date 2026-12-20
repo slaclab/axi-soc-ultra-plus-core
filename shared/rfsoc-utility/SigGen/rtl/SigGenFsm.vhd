@@ -210,7 +210,7 @@ begin
 
                -- Check not continuous flags
                if (config.continuous = '0') then
-                  -- Latch the counter size
+                  -- Latch the burst size
                   v.status.burstCnt := config.burstCnt;
                end if;
 
