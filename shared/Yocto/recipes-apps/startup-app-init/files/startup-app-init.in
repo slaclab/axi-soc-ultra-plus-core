@@ -101,12 +101,15 @@ fi
 if [ -f "/boot/system.bit" ]
 then
    # fpgautil is "flaky" command and sometimes needs multiple retries to be successful
+   # Give up after 10 attempts so a bitstream that can never load reaches the PL check below
    n=0
-   while [ $n -lt 10 ] && [ ! -z "$(fpgautil -b /boot/system.bit | grep failed)" ]
+   while [ ! -z "$(fpgautil -b /boot/system.bit | grep failed)" ]
    do
       n=$((n+1))
+      [ $n -ge 10 ] && break
       sleep 1
    done
+   [ $n -ge 10 ] && echo "ERROR: fpgautil failed to load /boot/system.bit after $n attempts" >&2
    echo "/sys/class/fpga_manager/fpga0/state: $(cat /sys/class/fpga_manager/fpga0/state)"
 fi
 
