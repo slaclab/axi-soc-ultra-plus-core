@@ -1416,7 +1416,7 @@ class RfdcBlock(pr.Device):
         #######################################################################################
         self.add(pr.RemoteVariable(
             name         = 'IsFifoEnabled',
-            description  = 'If the FIFO is enabled, the function returns 1; otherwise, it returns 0',
+            description  = 'Config ROM FifoEnable field (XRFdc_IsFifoEnabled returns the static config value, not hardware). The RFDC IP has no FIFO enable parameter, so this always reads False; use the tile FIFOStatus for the live FIFO enable',
             offset       = 0x1C4,
             bitSize      = 1,
             mode         = 'RO',
