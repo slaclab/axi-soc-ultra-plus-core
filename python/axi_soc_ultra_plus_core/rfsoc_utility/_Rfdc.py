@@ -941,7 +941,7 @@ class Rfdc(pr.Device):
 
         self.add(pr.LinkVariable(
             name         = 'ConfigPayloadSha256',
-            description  = 'First 32 hex digits of the SHA-256 over the 1880 byte XRFdc_Config payload, matching header words 4 to 7 of PYRFDC_CONFIG.mem (not a hash of the .xci file)',
+            description  = 'First 32 hex digits of the SHA-256 hexdigest over the 1880 byte XRFdc_Config payload (not a hash of the .xci file); header words 4 to 7 of PYRFDC_CONFIG.mem hold the same bytes as little-endian 32-bit words, so each 8 digit group there appears byte-reversed',
             mode         = 'RO',
             linkedGet    = lambda read: self.ConfigHash.get(read=read).to_bytes(16, 'little').hex(),
             dependencies = [self.ConfigHash],
