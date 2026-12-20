@@ -32,12 +32,18 @@ class GuiTop(Display):
         self.numAdcCh = None
         self.numDacCh = None
 
+        if args is None:
+            args = []
+
         for a in args:
             if a.startswith('sizeX='):
                 self.sizeX = int(a.split('=', 1)[1])
             elif a.startswith('sizeY='):
                 self.sizeY = int(a.split('=', 1)[1])
             elif a.startswith('title='):
+                # runPyDM wraps the title in quotes and PyDM does not strip them.
+                # Same as pyrogue.pydm._parseTitleArg (rogue >= 6.18.0), inlined
+                # because conda-recipe/meta.yaml still allows slac-rogue>=6.14.0.
                 title = a.split('=', 1)[1].strip()
                 if len(title) >= 2 and title[0] in ("'", '"') and title[-1] == title[0]:
                     title = title[1:-1]
