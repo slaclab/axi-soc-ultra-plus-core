@@ -357,7 +357,7 @@ The platform package provides a PyDM-based GUI entry point:
    from axi_soc_ultra_plus_core.rfsoc_utility import pydm as rfsoc_pydm
    rfsoc_pydm.runPyDM(serverList='localhost:9099', ui=uiFile, title='RFSoC Demo')
 
-Its signature is ``runPyDM(serverList='localhost:9090', ui=None, title=None, sizeX=800,
+Its signature is ``runPyDM(serverList='localhost:9099', ui=None, title=None, sizeX=800,
 sizeY=1000, maxListExpand=5, maxListSize=100, numAdcCh=1, numDacCh=1)``: it connects to
 a running Rogue server through ``serverList`` and takes no ``root`` argument. Its default
 ``ui`` is the shipped ``rfsoc_utility/gui/GuiTop.py`` display, which applies the
