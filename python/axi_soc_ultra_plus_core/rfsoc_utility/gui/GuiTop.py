@@ -33,16 +33,19 @@ class GuiTop(Display):
         self.numDacCh = None
 
         for a in args:
-            if 'sizeX=' in a:
-                self.sizeX = int(a.split('=')[1])
-            if 'sizeY=' in a:
-                self.sizeY = int(a.split('=')[1])
-            if 'title=' in a:
-                self.title = a.split('=')[1]
-            if 'numAdcCh=' in a:
-                self.numAdcCh = int(a.split('=')[1])
-            if 'numDacCh=' in a:
-                self.numDacCh = int(a.split('=')[1])
+            if a.startswith('sizeX='):
+                self.sizeX = int(a.split('=', 1)[1])
+            elif a.startswith('sizeY='):
+                self.sizeY = int(a.split('=', 1)[1])
+            elif a.startswith('title='):
+                title = a.split('=', 1)[1].strip()
+                if len(title) >= 2 and title[0] in ("'", '"') and title[-1] == title[0]:
+                    title = title[1:-1]
+                self.title = title
+            elif a.startswith('numAdcCh='):
+                self.numAdcCh = int(a.split('=', 1)[1])
+            elif a.startswith('numDacCh='):
+                self.numDacCh = int(a.split('=', 1)[1])
 
         if self.title is None:
             self.title = "Rogue Server: {}".format(os.getenv('ROGUE_SERVERS'))
