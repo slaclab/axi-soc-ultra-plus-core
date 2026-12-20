@@ -188,6 +188,11 @@ From the target directory, pass the ``.xsa`` file from the firmware build to
    cd firmware/targets/<your-target-dir>/
    ./BuildYoctoProject.sh -f images/<full-name>.xsa
 
+.. note::
+
+   In Simple-ZCU102-Example and Simple-Kria-Kv260-Example the target wrapper is named
+   ``BuildYoctoProject`` (no ``.sh`` extension); run ``./BuildYoctoProject -f ...`` there.
+
 Concrete example (RFSoC 4x2):
 
 .. code-block:: bash
@@ -261,7 +266,8 @@ Once the Dockerfile defect is resolved, the Docker path is:
    # Launch the container (drops into a shell inside the container)
    source run_docker.sh
 
-Inside the container, run ``BuildYoctoProject.sh`` pointing at the ``.xsa`` file:
+Inside the container, run ``BuildYoctoProject.sh`` pointing at the ``.xsa`` file
+(``BuildYoctoProject`` on ZCU102 and KV260, see the note in the bare-metal path):
 
 .. code-block:: bash
 
