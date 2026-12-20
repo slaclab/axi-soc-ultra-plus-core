@@ -101,8 +101,10 @@ fi
 if [ -f "/boot/system.bit" ]
 then
    # fpgautil is "flaky" command and sometimes needs multiple retries to be successful
-   while [ ! -z "$(fpgautil -b /boot/system.bit | grep failed)" ]
+   n=0
+   while [ $n -lt 10 ] && [ ! -z "$(fpgautil -b /boot/system.bit | grep failed)" ]
    do
+      n=$((n+1))
       sleep 1
    done
    echo "/sys/class/fpga_manager/fpga0/state: $(cat /sys/class/fpga_manager/fpga0/state)"
