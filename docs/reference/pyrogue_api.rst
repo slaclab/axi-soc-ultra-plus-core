@@ -123,7 +123,10 @@ The signal detector works in units of *windows*:
   the shortest power of two above the product guide's 100 us.
 - ``Threshold``: the mean magnitude below which a window counts as "no signal", on a
   16-bit full scale. A -40 dBFS tone gives a mean ``|I|+|Q|`` of 417 in I/Q mode and a
-  mean ``|x|`` of 209 in real mode; the default of 416 freezes below that level.
+  mean ``|x|`` of 209 in real mode. The default of 416 matches a -40 dBFS tone on the
+  I/Q samples (I/Q mode). In real mode, and for a real input converted to I/Q by the
+  DDC, a -40 dBFS input gives a mean of about 208, so the default only freezes below
+  about -34 dBFS; set ``Threshold`` to about 208 there.
 - ``HoldOff``: the number of consecutive "no signal" windows before the detector asserts
   the freeze. The freeze lands between ``HoldOff`` and ``HoldOff + 1`` windows after the
   signal disappears, since the window in progress may still average above ``Threshold``.
@@ -134,7 +137,7 @@ The signal detector works in units of *windows*:
 The polarity is "freeze while the signal is low": the calibration runs while there is
 signal to train on and is held while the input is absent, which is when it would drift.
 With the defaults (``Window = 15``, ``HoldOff = 1``, 307.2 MHz) a channel freezes
-107 to 213 us after its input drops below -40 dBFS and releases within 213 us of the
+107 to 213 us after its input drops below ``Threshold`` and releases within 213 us of the
 input returning. ``AutoFreeze`` reads the detector state per channel, ``CalFreeze`` the
 pin actually driven (``ManualFreeze`` or ``AutoEnable and AutoFreeze``), and
 ``CalFrozen`` the ``cal_frozen`` acknowledge from the RF-ADC.
