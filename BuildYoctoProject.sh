@@ -393,7 +393,7 @@ else
    cd $proj_dir
 
    # Xilinx environment specific Yocto setup and automation scripts
-   BDIR=build source setupsdk > /dev/null
+   BDIR=build source setupsdk > /dev/null || die "source setupsdk failed"
 fi
 
 ##############################################################################
