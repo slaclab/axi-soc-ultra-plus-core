@@ -1120,9 +1120,11 @@ class Rfdc(pr.Device):
 
     #######################################################################################
     # Same text and field names as PyRFdc::DiagLine. op is Reset or StartUp, call is
-    # one token.
+    # one token. With restartKey set (the MtsPrecheck line) the key list also ends with
+    # Restart=<n|NA>; a line that carries one reason (device not enabled, or status read
+    # error) keeps that reason and never gets the key.
     #######################################################################################
-    def _diagLine(self, op, isAdc, i, call):
+    def _diagLine(self, op, isAdc, i, call, restartKey=False):
         tile = self._tileDev(isAdc, i)
         pll = tile.PllStatus
         kind = 'ADC' if isAdc else 'DAC'
@@ -1138,9 +1140,16 @@ class Rfdc(pr.Device):
             clkSrc = {0: 'External', 1: 'InternalPLL'}.get(int(pll.ClockSource.get(read=True)), 'Unknown')
         except Exception as e:
             return f'{op} {kind} tile {i}: {call} failed; status read error: {self._firstLine(e)}'
-        return ('%s %s tile %d: %s failed; CurrentState=%d ClockPresent=%d SupplyUp=%d PowerUp=%d '
+        line = ('%s %s tile %d: %s failed; CurrentState=%d ClockPresent=%d SupplyUp=%d PowerUp=%d '
                 'PllLocked=%d ClkDet=%s ClkSrc=%s') % (
             op, kind, i, call, state, present, supply, powered, locked, clkDet, clkSrc)
+        if restartKey:
+            try:
+                restart = int(tile.RestartStatus.get(read=True))
+            except Exception:
+                restart = 'NA'
+            line += f' Restart={restart}'
+        return line
 
     #######################################################################################
     # One shared deadline over every enabled ADC and DAC tile. Returns the diagnostic line
@@ -1912,16 +1921,7 @@ class Rfdc(pr.Device):
                 tile = self._tileDev(isAdc, i)
                 if self._tileReady(tile):
                     continue
-                line = self._diagLine('MtsSync', isAdc, i, 'MtsPrecheck')
-                # The Restart key follows the status keys; a tile device that is not
-                # enabled would answer from the cache, so its line keeps the one reason
-                if tile.enable.value() is True:
-                    try:
-                        restart = int(tile.RestartStatus.get(read=True))
-                    except Exception:
-                        restart = 'NA'
-                    line += f' Restart={restart}'
-                lines.append(line)
+                lines.append(self._diagLine('MtsSync', isAdc, i, 'MtsPrecheck', restartKey=True))
             failing.append(self._tileLabel(isAdc, i))
         if failing or enableErrors:
             head = f'{self.Mts.path}.Sync{kind}Tiles refused on: ' + ', '.join(failing) if failing else f'{self.Mts.path}.Sync{kind}Tiles refused'
