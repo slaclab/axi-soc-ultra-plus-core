@@ -282,7 +282,11 @@ def main():
             sys.stderr.write('pyrfdc_mem: %s does not match the image built from %s\n' % (args.check_mem, args.xci))
             return EXIT_BAD_INPUT
     if args.out:
-        writeAtomic(args.out, formatMem(image))
+        try:
+            writeAtomic(args.out, formatMem(image))
+        except OSError as e:
+            sys.stderr.write('pyrfdc_mem: %s\n' % e)
+            return EXIT_BAD_INPUT
     return 0
 
 
