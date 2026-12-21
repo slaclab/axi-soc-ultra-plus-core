@@ -1412,14 +1412,16 @@ class Rfdc(pr.Device):
                     self._applyVariables(key, f'ApplyConfig {label} block {j}', block, conv, name, errors)
         return errors
 
-    # The first device above var, up to the tile, that is disabled (a disabled device
-    # ignores a write without raising), or None
+    # The first device above var, up to and including the tile, that is disabled (a
+    # disabled device ignores a write without raising), or None
     @staticmethod
     def _disabledAbove(var):
         dev = var.parent
-        while dev is not None and not isinstance(dev, rfsoc_utility.RfdcTile):
+        while dev is not None:
             if dev.enable.value() is not True:
                 return dev
+            if isinstance(dev, rfsoc_utility.RfdcTile):
+                return None
             dev = dev.parent
         return None
 
@@ -1527,6 +1529,7 @@ class Rfdc(pr.Device):
     # channels. SetupFIFOBoth has no default of its own, and neither has the observation
     # channel (see SURVIVOR_DEFAULTS). The defaults come first, then the recorded words.
     def _applyFifoWords(self, key, label, tile, isAdc, conv, errors):
+        off = tile.enable.value() is not True
         recorded = []
         for name in self.FIFO_WORDS:
             var = tile.variables.get(name)
@@ -1534,12 +1537,15 @@ class Rfdc(pr.Device):
                 continue
             try:
                 records = [v for v in (var, self.variables.get(self.FIFO_GLOBAL.get((name, isAdc), ''))) if v is not None and v.isRecorded()]
+                if records and off:
+                    self._note(label, f'ApplyConfig {label} {name}', 'skipped: device disabled')
+                    continue
                 if records:
                     recorded.append((max(records, key=lambda v: v.recordSeq()), var, name))
                     continue
                 status = self.FIFO_STATUS.get(name)
                 want = self.SURVIVOR_DEFAULTS.get((conv, name))
-                if status is None or not want:
+                if off or status is None or not want:
                     continue
                 both = [tile.variables.get('SetupFIFOBoth'), self.variables.get(self.FIFO_GLOBAL.get(('SetupFIFOBoth', isAdc), ''))]
                 if any(v is not None and v.isRecorded() for v in both):
