@@ -154,14 +154,19 @@ stop
 mwr $bootModeReg $bootModeJtag
 rst -system
 disconnect
+puts "JTAG boot mode set"
 EOF
     echo "########################################################################"
     echo "Setting JTAG boot mode ($bootModeReg = $bootModeJtag) via $bootModeTool"
     echo "########################################################################"
-    "$bootModeTool" "$tcl" || die "Failed to set JTAG boot mode. Check the JTAG chain with:
+    "$bootModeTool" "$tcl" 2>&1 | tee "$tmpDir/jtag_boot_mode.log" || die "Failed to set JTAG boot mode. Check the JTAG chain with:
   $bootModeTool -eval 'connect; after 4000; jtag targets'
 A healthy chain lists the device IDCODEs; 'DR shift through all zeroes' means
 no device is answering (board powered off, held in reset, or JTAG miscabled)."
+    # Vitis 2026.1 and later xsct print "XSCT is disabled" and exit 0 without
+    # running the script, so also require the line the script prints last
+    grep -qx "JTAG boot mode set" "$tmpDir/jtag_boot_mode.log" || \
+       die "$bootModeTool exited without running the boot mode script (xsct is disabled from Vitis 2026.1 on; use -x xsdb)"
 }
 
 ##############################################################################
