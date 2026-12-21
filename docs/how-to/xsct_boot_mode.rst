@@ -50,7 +50,7 @@ Prerequisites
    on that reset.  A power-cycle clears the override, and the ``M[3:0]``
    straps take effect again.
 
-   The flash and SD sequences then reconnect (``con``) to leave the
+   The flash and SD sequences then resume the target (``con``) to leave the
    processor running.  The JTAG sequence deliberately omits ``con``: in JTAG
    boot mode there is nothing to boot, and leaving the CPU halted is what
    lets ``program_flash`` download its FSBL.
