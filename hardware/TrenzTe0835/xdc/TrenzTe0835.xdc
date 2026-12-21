@@ -9,7 +9,8 @@
 ##############################################################################
 
 # https://wiki.trenz-electronic.de/display/PD/TE0835+TRM
-# https://wiki.trenz-electronic.de/display/PD/TE0835+Test+Board
+# https://wiki.trenz-electronic.de/display/PD/TE0835+Reference+Design
+# https://wiki.trenz-electronic.de/display/PD/TEB0835+TRM
 
 set_property BITSTREAM.CONFIG.OVERTEMPSHUTDOWN ENABLE [current_design]
 set_property BITSTREAM.GENERAL.COMPRESS TRUE [current_design]
