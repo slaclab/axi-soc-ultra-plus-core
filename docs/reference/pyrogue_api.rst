@@ -277,8 +277,9 @@ behave as follows:
   An unconfirmed write on an enabled device is not recorded and drops that setting's
   earlier record (for a commit, the earlier committed snapshot): a ``set()`` made with
   ``wait=False`` (or the deprecated ``check=False``) returns before its write is
-  confirmed, and any write or commit made while the hidden ``IgnoreMetalError`` debug
-  setting is on cannot be told from success. A later restart then returns the setting
+  confirmed, a ``post()`` is never confirmed by the ``TcpClient`` to ``PyRFdc``, and any
+  write or commit made while the hidden ``IgnoreMetalError`` debug setting is on cannot
+  be told from success. A later restart then returns the setting
   to its Vivado value, as for a setting never written, until a confirmed write records
   it again. A recorded setting whose device is disabled when the write-back runs, and a
   committed DAC ``Mixer`` whose block reads ``DataPathMode 4`` (full bandwidth bypass
