@@ -69,8 +69,10 @@ enumMixedMode = {
 #######################################################################################
 # ConfigVariable marks a setting the operator wrote in this process, so a later
 # tile restart (which reloads the Vivado value into the hardware) can write it
-# back. set() and post() record the value and a record sequence number: an
+# back. set() records the value and a record sequence number: an
 # operator set(), the GUI setDisp() and LoadConfig (setYaml) all reach set().
+# post() is never confirmed on the TcpClient path to PyRFdc (rogue completes a Post
+# before sending it), so it is treated as an unwaited write.
 # A value is recorded only after its write returned without an error, only on an
 # enabled device, and never while the Rfdc IgnoreMetalError debug setting is on (a
 # driver error is then swallowed and cannot be told from success). A write=True set is
@@ -146,12 +148,9 @@ class ConfigVariable(pr.RemoteVariable):
     @pr.expose
     def post(self, value, *, index=-1):
         ret = super().post(value, index=index)
-        if not _enabled(self.parent):
-            pass
-        elif _ignoringErrors(self.parent):
+        # A posted write is never confirmed over TcpClient, so it drops the record
+        if _enabled(self.parent):
             self._dropRecord()
-        else:
-            self._recordWrite(value, index)
         return ret
 
     def isRecorded(self):

@@ -185,9 +185,9 @@ write is confirmed, on an enabled device, with ``IgnoreMetalError`` off. A ``Loa
 value is set without a write and written in bulk afterwards, so it is recorded as soon
 as PyRogue accepts it, even if that bulk write is then refused:
 
-- An unconfirmed write (``wait=False``, or any write under ``IgnoreMetalError``) drops
-  the earlier record, because the hardware may now hold a value that was never
-  recorded.
+- An unconfirmed write (``wait=False``, ``post()``, which the ``TcpClient`` to ``PyRFdc``
+  never confirms, or any write under ``IgnoreMetalError``) drops the earlier record,
+  because the hardware may now hold a value that was never recorded.
 - A write that raises, or that lands on a disabled device, keeps the earlier record.
 
 For the ``QMC``, ``Mixer`` and ``PllConfig`` groups, ``recordCommit`` stores a snapshot
