@@ -44,5 +44,5 @@ class SysMonLvAuxDet(pr.Device):
             mode         = 'RO',
             disp         = '{:1.3f}',
             dependencies = [self.LvAuxThreshRaw],
-            linkedGet    = lambda: round(self.LvAuxThreshRaw.value() * 244e-6,3)
+            linkedGet    = lambda: round(self.LvAuxThreshRaw.value() / 4096.0, 3)
         ))
