@@ -160,8 +160,9 @@ Concrete example (RFSoC 4x2; sizes are approximate):
    firmware/targets/SimpleRfSoc4x2Example/images/SimpleRfSoc4x2Example-0x04010000-<timestamp>-<user>-<sha>.xsa   (~3 MiB)
 
 The filename encodes ``<TargetName>-<PRJ_VERSION>-<YYYYMMDDHHMMSS>-<user>-<git-short-SHA>``.
-The current ``PRJ_VERSION = 0x04010000`` corresponds to firmware version ``v4.1.0.0``
-(``firmware/targets/shared_version.mk``).
+``PRJ_VERSION`` is read from ``firmware/targets/shared_version.mk`` of the checked-out example.
+The names above use ``0x04010000`` (firmware ``v4.1.0.0``, the example's ``v4.1.0`` release);
+a clone of ``main`` may carry a newer value.
 
 To review Vivado results in GUI mode after a successful build:
 
