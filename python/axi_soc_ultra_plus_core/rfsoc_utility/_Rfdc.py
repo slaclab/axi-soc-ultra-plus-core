@@ -1528,16 +1528,18 @@ class Rfdc(pr.Device):
     # hardware reports disabled is enabled again, unless a SetupFIFOBoth record owns both
     # channels. SetupFIFOBoth has no default of its own, and neither has the observation
     # channel (see SURVIVOR_DEFAULTS). The defaults come first, then the recorded words.
+    # On a tile whose device is not enabled nothing is written: each recorded word is
+    # noted as skipped and no default is applied.
     def _applyFifoWords(self, key, label, tile, isAdc, conv, errors):
-        off = tile.enable.value() is not True
         recorded = []
         for name in self.FIFO_WORDS:
             var = tile.variables.get(name)
             if not isinstance(var, rfsoc_utility.ConfigVariable):
                 continue
+            off = self._disabledAbove(var)
             try:
                 records = [v for v in (var, self.variables.get(self.FIFO_GLOBAL.get((name, isAdc), ''))) if v is not None and v.isRecorded()]
-                if records and off:
+                if records and off is not None:
                     self._note(label, f'ApplyConfig {label} {name}', 'skipped: device disabled')
                     continue
                 if records:
@@ -1545,7 +1547,7 @@ class Rfdc(pr.Device):
                     continue
                 status = self.FIFO_STATUS.get(name)
                 want = self.SURVIVOR_DEFAULTS.get((conv, name))
-                if off or status is None or not want:
+                if off is not None or status is None or not want:
                     continue
                 both = [tile.variables.get('SetupFIFOBoth'), self.variables.get(self.FIFO_GLOBAL.get(('SetupFIFOBoth', isAdc), ''))]
                 if any(v is not None and v.isRecorded() for v in both):
