@@ -1391,7 +1391,7 @@ class RfdcBlock(pr.Device):
         if not isAdc:
             self.add(pr.RemoteVariable(
                 name         = 'InverseSincFilter',
-                description  = 'the inverse sinc filter is enabled for the RF-DAC, the function returns 1; otherwise, it returns 0.',
+                description  = 'Config ROM InvSyncEnable field (XRFdc_GetInverseSincFilter returns the Vivado build value, not hardware). It does not follow later InvSincFIR writes; use InvSincFIR or BlockStatus.InvSincEnabled for the live inverse sinc mode',
                 offset       = 0x1BC,
                 bitSize      = 1,
                 mode         = 'RO',
@@ -1404,7 +1404,7 @@ class RfdcBlock(pr.Device):
         if not isAdc:
             self.add(pr.RemoteVariable(
                 name         = 'MixedMode',
-                description  = 'the mixed mode setting for the RF-DAC',
+                description  = 'Driver cache field DAC_Tile[].DACBlock_Analog_Datapath[].MixedMode (XRFdc_GetMixedMode returns a field the driver never sets, not hardware), so this always reads 0',
                 offset       = 0x1C0,
                 bitSize      = 32,
                 mode         = 'RO',
