@@ -295,7 +295,7 @@ class Rfdc(pr.Device):
             description  = 'This API function stops ALL ADC tiles',
             offset       = 0x10008,
             bitSize      = 1,
-            function     = lambda cmd: self._writeCommandWord(cmd, 1),
+            function     = lambda cmd: self._shutdownAllCmd(cmd),
             hidden       = True,
         ))
 
@@ -304,7 +304,7 @@ class Rfdc(pr.Device):
             description  = 'This API function stops ALL DAC tiles',
             offset       = 0x1000C,
             bitSize      = 1,
-            function     = lambda cmd: self._writeCommandWord(cmd, 1),
+            function     = lambda cmd: self._shutdownAllCmd(cmd),
             hidden       = True,
         ))
 
@@ -1854,6 +1854,12 @@ class Rfdc(pr.Device):
                 self._clearError()
                 raise rogue.GeneralError(f'{cmd.path}: {err}')
         return True
+
+    # ShutdownAllAdc and ShutdownAllDac: the command word under the sequence lock. PyRFdc
+    # records no restart for a Shutdown, so there is no record baseline to reseed or
+    # refresh, and the command returns nothing
+    def _shutdownAllCmd(self, cmd):
+        self._writeCommandWord(cmd, 1)
 
     #######################################################################################
     # MTS sync is an explicit operator step: Init and the reset and StartUp commands

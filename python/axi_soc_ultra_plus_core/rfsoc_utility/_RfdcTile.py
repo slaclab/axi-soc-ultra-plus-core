@@ -1007,7 +1007,10 @@ class RfdcTile(pr.Device):
 
     #######################################################################################
     # Shutdown and RestartSM take the parent Rfdc sequence lock, like every other raw
-    # restart, so they cannot land inside another client's restart sequence
+    # restart, so their command word cannot land inside another client's restart
+    # sequence. RestartSM returns while the state machine still runs, so only its trigger
+    # is serialized: a sequence that starts right after it can still meet the tile
+    # mid-restart.
     #######################################################################################
     def _lockedCmd(self, cmd):
         with self.parent._seqLock:
