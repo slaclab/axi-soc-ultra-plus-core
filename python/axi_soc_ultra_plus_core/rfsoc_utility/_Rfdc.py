@@ -1899,9 +1899,9 @@ class Rfdc(pr.Device):
                 if self._tileReady(tile):
                     continue
                 line = self._diagLine('MtsSync', isAdc, i, 'MtsPrecheck')
-                # The Restart key follows the status keys; a tile device that is not
-                # enabled would answer from the cache, so its line keeps the one reason
-                if tile.enable.value() is True:
+                # The Restart key follows the status keys only; a line that carries one
+                # reason (device not enabled, or status read error) keeps that reason
+                if '; CurrentState=' in line:
                     try:
                         restart = int(tile.RestartStatus.get(read=True))
                     except Exception:
