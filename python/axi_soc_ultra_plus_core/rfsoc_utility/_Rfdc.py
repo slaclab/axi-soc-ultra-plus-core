@@ -295,7 +295,7 @@ class Rfdc(pr.Device):
             description  = 'This API function stops ALL ADC tiles',
             offset       = 0x10008,
             bitSize      = 1,
-            function     = lambda cmd: cmd.set(1),
+            function     = lambda cmd: self._writeCommandWord(cmd, 1),
             hidden       = True,
         ))
 
@@ -304,7 +304,7 @@ class Rfdc(pr.Device):
             description  = 'This API function stops ALL DAC tiles',
             offset       = 0x1000C,
             bitSize      = 1,
-            function     = lambda cmd: cmd.set(1),
+            function     = lambda cmd: self._writeCommandWord(cmd, 1),
             hidden       = True,
         ))
 

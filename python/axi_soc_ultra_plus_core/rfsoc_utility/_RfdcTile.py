@@ -68,7 +68,7 @@ class RfdcTile(pr.Device):
             offset       = 0x800,
             bitSize      = 1,
             overlapEn    = True, # Shares the offset with the RestartStatus read-back below
-            function     = lambda cmd: cmd.set(1),
+            function     = lambda cmd: self._lockedCmd(cmd),
         ))
 
         self.add(pr.RemoteVariable(
@@ -234,7 +234,7 @@ class RfdcTile(pr.Device):
             description  = 'This API function stops a given tile',
             offset       = 0x004,
             bitSize      = 1,
-            function     = lambda cmd: cmd.set(1),
+            function     = lambda cmd: self._lockedCmd(cmd),
             hidden       = True,
         ))
 
@@ -1004,6 +1004,14 @@ class RfdcTile(pr.Device):
     def _reseedResetSeq(self):
         seq = (self.ResetRecord.get(read=True) >> 16) & 0xFFFF
         self._lastResetSeq = seq if seq != 0 else None
+
+    #######################################################################################
+    # Shutdown and RestartSM take the parent Rfdc sequence lock, like every other raw
+    # restart, so they cannot land inside another client's restart sequence
+    #######################################################################################
+    def _lockedCmd(self, cmd):
+        with self.parent._seqLock:
+            cmd.set(1)
 
     #######################################################################################
     # Reset and StartUp go through this wrapper so a failure (raised or
