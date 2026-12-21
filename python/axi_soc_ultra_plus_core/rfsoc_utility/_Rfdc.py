@@ -124,11 +124,17 @@ class Rfdc(pr.Device):
     )
 
     # Every other writable variable of the tree, with the reason it is not re-applied.
-    # Keyed by the variable name; the offline walk of the whole tree fails on a writable
-    # variable that is neither in APPLY_ORDER nor here.
+    # Keyed by the variable name. Nothing checks this list against the tree; a new writable
+    # variable must be added to APPLY_ORDER or here by hand.
     APPLY_EXCLUDED = {
         'RestartStateStart':           'configures the next restart, not the operating state',
         'RestartStateEnd':             'configures the next restart, not the operating state',
+        'CustomStartUp_StartState':    'configures the next CustomStartUp, not the operating state',
+        'CustomStartUp_EndState':      'configures the next CustomStartUp, not the operating state',
+        'CustomStartUpAllAdc_StartState': 'configures the next CustomStartUp, not the operating state',
+        'CustomStartUpAllAdc_EndState': 'configures the next CustomStartUp, not the operating state',
+        'CustomStartUpAllDac_StartState': 'configures the next CustomStartUp, not the operating state',
+        'CustomStartUpAllDac_EndState': 'configures the next CustomStartUp, not the operating state',
         'AdcTiles':                    'multi-tile sync input, owned by the MTS flow',
         'DacTiles':                    'multi-tile sync input, owned by the MTS flow',
         'AdcRefTile':                  'multi-tile sync input, owned by the MTS flow',
