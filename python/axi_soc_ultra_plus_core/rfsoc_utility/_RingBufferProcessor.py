@@ -161,8 +161,9 @@ class RingBufferProcessor(pr.DataReceiver):
                     freq = freq[range(len(waveformData)//2)]
                     freq[1:] *= 2.0 # Single-sided spectrum: fold in the negative frequencies (not DC)
 
-                    # Prevent warning message when for divide by zero encountered in log10
-                    # Checking for inf later to fix this in the display
+                    # Suppress the divide-by-zero warning from log10: an exactly-zero bin
+                    # gives -inf, which stays in the running average for FftAveraging updates
+                    # (PyDM skips an all -inf update and draws gaps for partial -inf)
                     np.seterr(divide = 'ignore')
 
                     # Calculate the average magnitude
