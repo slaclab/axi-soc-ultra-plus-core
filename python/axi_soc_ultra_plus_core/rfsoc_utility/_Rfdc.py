@@ -1119,8 +1119,9 @@ class Rfdc(pr.Device):
             return False
 
     #######################################################################################
-    # Same text and field names as PyRFdc::DiagLine. op is Reset or StartUp, call is
-    # one token. With restartKey set (the MtsPrecheck line) the key list also ends with
+    # Same text and field names as PyRFdc::DiagLine. op is the sequence kind (Reset,
+    # StartUp, ApplyConfig or MtsSync), call is one token (StateGate or MtsPrecheck).
+    # With restartKey set (the MtsPrecheck line) the key list also ends with
     # Restart=<n|NA>; a line that carries one reason (device not enabled, or status read
     # error) keeps that reason and never gets the key.
     #######################################################################################
